@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>MayCut Mobile | 스마트폰 사진 3장으로 9:16 시네마 릴스 만들기</title>
-  <meta name="description" content="PC 설치 없이 스마트폰 사진 3장만 올리면 9:16 시네마 릴스를 바로 렌더링하고 저장하는 모바일 스튜디오입니다." />
+  <title>MayCut Mobile PRO | 스마트폰 AI 시네마 릴스 스튜디오</title>
+  <meta name="description" content="PC 설치 없이 스마트폰에서 AI 대본·AI 성우 더빙·AI 화보 생성·9:16 시네마 릴스 렌더링까지 한 번에 끝내는 모바일 스튜디오입니다." />
   <meta name="theme-color" content="#0C0F14" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="MayCut" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <meta property="og:title" content="MayCut Mobile | 스마트폰 사진 3장으로 9:16 시네마 릴스" />
-  <meta property="og:description" content="앱 설치 없이 폰 사진 3장만 올려 9초 시네마 릴스를 바로 확인하고 저장해 보세요." />
+  <meta property="og:title" content="MayCut Mobile PRO | 스마트폰 AI 시네마 릴스 스튜디오" />
+  <meta property="og:description" content="앱 설치 없이 폰 사진 3장으로 9:16 시네마 릴스 무료 체험 + PRO AI 대본·성우·화보 자동 생성." />
   <meta property="og:image" content="https://sswooha-crypto.github.io/maycut-mobile/samples/sample1.jpg" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
@@ -29,6 +29,7 @@
       --accent-hover: #ECC57D;
       --accent-ink: #0C0F14;
       --ok: #59D19E;
+      --err: #F28B82;
       --text-heading: clamp(1.375rem, 2.2vw, 1.625rem);
       --text-body: 0.96875rem;
       --text-sm: 0.84375rem;
@@ -51,12 +52,11 @@
 
     a { color: inherit; text-decoration: none; }
 
-    /* Top utility bar */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(12, 15, 20, 0.88);
+      background: rgba(12, 15, 20, 0.9);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
@@ -93,16 +93,13 @@
       color: var(--muted);
       white-space: nowrap;
     }
-    .top-nav a {
-      transition: color 180ms var(--ease);
-    }
+    .top-nav a { transition: color 180ms var(--ease); }
     .top-nav a:hover { color: var(--text); }
 
-    /* Main workbench opens immediately above the fold */
     .shell {
       max-width: 1120px;
       margin: 0 auto;
-      padding: 28px 20px 64px;
+      padding: 26px 20px 64px;
     }
 
     .intro-bar {
@@ -111,7 +108,7 @@
       align-items: baseline;
       justify-content: space-between;
       gap: 10px 24px;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
     .intro-bar h1 {
       font-size: clamp(1.625rem, 3.2vw, 2.25rem);
@@ -127,16 +124,15 @@
 
     .workbench {
       display: grid;
-      grid-template-columns: minmax(0, 1.15fr) minmax(300px, 380px);
+      grid-template-columns: minmax(0, 1.18fr) minmax(300px, 380px);
       gap: 32px;
       align-items: start;
     }
 
-    /* Controls column */
     .controls {
       display: flex;
       flex-direction: column;
-      gap: 24px;
+      gap: 20px;
     }
 
     .panel {
@@ -144,6 +140,9 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 20px;
+    }
+    .panel.pro-active {
+      border-color: var(--border-strong);
     }
 
     .panel-title {
@@ -160,6 +159,103 @@
       font-size: var(--text-sm);
       font-weight: 500;
       color: var(--muted);
+    }
+    .panel-hint.ok { color: var(--ok); }
+
+    /* Connected mode tabs */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .mode-tabs input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .mode-tabs label {
+      text-align: center;
+      padding: 11px 10px;
+      border-radius: 8px;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background-color 180ms var(--ease), color 180ms var(--ease);
+    }
+    .mode-tabs input:checked + label {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .pro-only { display: none; }
+    .pro-only.visible { display: block; }
+
+    /* Inline key row */
+    .inline-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-subtle {
+      padding: 11px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 180ms var(--ease), background-color 180ms var(--ease);
+    }
+    .btn-subtle:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: rgba(226, 180, 99, 0.08);
+    }
+    .btn-subtle:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .status-line {
+      margin-top: 8px;
+      font-size: var(--text-sm);
+      color: var(--muted);
+    }
+    .status-line.ok { color: var(--ok); }
+    .status-line.err { color: var(--err); }
+
+    details.guide {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: var(--text-sm);
+      color: var(--muted);
+    }
+    details.guide summary {
+      cursor: pointer;
+      color: var(--accent);
+      font-weight: 600;
+      list-style: none;
+    }
+    details.guide ol {
+      margin-top: 8px;
+      padding-left: 18px;
+      display: grid;
+      gap: 4px;
+    }
+    details.guide a {
+      color: var(--text);
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
 
     /* Photo picker */
@@ -248,7 +344,6 @@
     }
     .sample-link:hover { color: var(--text); }
 
-    /* Connected segmented control for cinema style */
     .segmented {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -278,7 +373,6 @@
       color: var(--accent-ink);
     }
 
-    /* Form inputs */
     .fields {
       display: grid;
       gap: 12px;
@@ -290,7 +384,10 @@
       margin-bottom: 6px;
       font-weight: 500;
     }
-    .field input[type="text"] {
+    .field input[type="text"],
+    .field input[type="password"],
+    .field textarea,
+    .field select {
       width: 100%;
       padding: 11px 13px;
       border-radius: 9px;
@@ -301,10 +398,31 @@
       font-size: var(--text-body);
       transition: border-color 180ms var(--ease);
     }
-    .field input[type="text"]:focus {
+    .field textarea {
+      min-height: 76px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    .field input:focus,
+    .field textarea:focus,
+    .field select:focus {
       outline: none;
       border-color: var(--accent);
     }
+
+    .ai-tool-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .voice-preview {
+      margin-top: 10px;
+      width: 100%;
+      display: none;
+    }
+    .voice-preview.ready { display: block; }
 
     .row-toggle {
       display: flex;
@@ -315,6 +433,7 @@
       border-top: 1px solid var(--border);
       font-size: var(--text-sm);
       color: var(--muted);
+      gap: 12px;
     }
     .row-toggle input[type="checkbox"] {
       width: 18px;
@@ -323,7 +442,6 @@
       cursor: pointer;
     }
 
-    /* Primary action */
     .btn-primary {
       width: 100%;
       padding: 15px 18px;
@@ -370,7 +488,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Stage column (9:16 phone preview) */
     .stage-col {
       position: sticky;
       top: 76px;
@@ -437,7 +554,6 @@
     .download-link.ready { display: inline-block; }
     .download-link:hover { background: rgba(89, 209, 158, 0.12); }
 
-    /* Full Studio / Pro section below workbench */
     .divider {
       height: 1px;
       background: var(--border);
@@ -446,7 +562,7 @@
 
     .studio-section {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
       gap: 36px;
       align-items: start;
     }
@@ -544,12 +660,8 @@
         position: static;
         order: -1;
       }
-      .phone-frame {
-        max-width: 280px;
-      }
-      .stage-actions {
-        max-width: 280px;
-      }
+      .phone-frame { max-width: 280px; }
+      .stage-actions { max-width: 280px; }
       .studio-section {
         grid-template-columns: 1fr;
         gap: 24px;
@@ -557,6 +669,7 @@
       .top-nav { gap: 12px; }
       .top-nav a:first-child { display: none; }
       .segmented { grid-template-columns: repeat(2, 1fr); }
+      .ai-tool-row { grid-template-columns: 1fr; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -575,20 +688,94 @@
       </a>
       <nav class="top-nav" aria-label="주요 메뉴">
         <a href="#studio">스튜디오</a>
-        <a href="#pro">풀버전 제작</a>
-        <a href="https://kmong.com/gig/870245" target="_blank" rel="noopener">크몽 의뢰</a>
+        <a href="#pro">PRO 라이선스</a>
+        <a href="https://kmong.com/gig/866259" target="_blank" rel="noopener">크몽 구매</a>
       </nav>
     </div>
   </header>
 
   <main class="shell" id="studio">
     <div class="intro-bar">
-      <h1>폰 사진 3장으로 9초 시네마 릴스</h1>
-      <p>앱 설치 없이 내 스마트폰 갤러리 사진만 선택하면 지금 바로 9:16 세로 릴스를 렌더링해 저장할 수 있습니다.</p>
+      <h1>스마트폰 AI 시네마 릴스 스튜디오</h1>
+      <p>앱 설치 없이 폰 사진 3장으로 무료 체험하거나, PRO 모드에서 AI 대본·스튜디오 성우 더빙·AI 화보까지 워터마크 없이 바로 완성하세요.</p>
     </div>
 
     <div class="workbench">
       <section class="controls" aria-label="릴스 제작 설정">
+        <div class="mode-tabs" role="radiogroup" aria-label="작업 모드 선택">
+          <input type="radio" name="workMode" id="mode-free" value="free" checked />
+          <label for="mode-free">무료 체험 (사진 3장 · 9초)</label>
+          <input type="radio" name="workMode" id="mode-pro" value="pro" />
+          <label for="mode-pro">PRO AI 스튜디오 (대본·성우·화보)</label>
+        </div>
+
+        <div class="panel pro-only" id="proAuthPanel">
+          <div class="panel-title">
+            <span>PRO 라이선스 및 본인 Gemini API 키</span>
+            <span class="panel-hint" id="licenseBadge">미인증 (워터마크 표시)</span>
+          </div>
+          <div class="fields">
+            <div class="field">
+              <label for="licenseInput">MayCut PRO 라이선스 키 (워터마크 0% · AI 스튜디오 해금)</label>
+              <div class="inline-row">
+                <input type="text" id="licenseInput" placeholder="예: MC26-XXXX-XXXX" autocomplete="off" />
+                <button type="button" class="btn-subtle" id="verifyLicenseBtn">인증하기</button>
+              </div>
+              <div class="status-line" id="licenseStatus">크몽·래피드 구매 시 발급된 전용 키를 입력하면 이 기기에 안전하게 저장됩니다.</div>
+            </div>
+
+            <div class="field">
+              <label for="geminiKeyInput">내 Google Gemini API 키 (기기에만 저장 · 월 구독료 0원)</label>
+              <div class="inline-row">
+                <input type="password" id="geminiKeyInput" placeholder="AIzaSy..." autocomplete="off" />
+                <button type="button" class="btn-subtle" id="saveKeyBtn">키 저장</button>
+              </div>
+              <div class="status-line" id="keyStatus">API 키는 외부 서버로 전송되지 않고 내 스마트폰 브라우저에서 Google AI로 직접 호출됩니다.</div>
+            </div>
+          </div>
+
+          <details class="guide">
+            <summary>1분 만에 무료 Gemini API 키 발급받는 방법 보기</summary>
+            <ol>
+              <li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio (aistudio.google.com/apikey)</a> 에 구글 계정으로 로그인합니다.</li>
+              <li><strong>API 키 만들기 (Create API key)</strong> 버튼을 누르고 생성된 <code>AIza...</code> 문자열을 복사합니다.</li>
+              <li>위 칸에 붙여넣고 <strong>키 저장</strong>을 누르면 바로 AI 대본·성우·화보 생성을 무제한으로 쓰실 수 있습니다.</li>
+            </ol>
+          </details>
+        </div>
+
+        <div class="panel pro-only" id="proAiPanel">
+          <div class="panel-title">
+            <span>AI 자동 기획 · 성우 · 화보 생성</span>
+            <span class="panel-hint">수정 무제한 무료</span>
+          </div>
+          <div class="fields">
+            <div class="field">
+              <label for="topicInput">우리 가게·상품·주제 한 줄 입력</label>
+              <input type="text" id="topicInput" value="부산 광안리 스페셜티 카페, 직접 끓인 바닐라빈 라떼 5,500원 신메뉴" placeholder="예: 해운대 필라테스 신규 오픈 1회 무료 체험" />
+            </div>
+            <div class="field">
+              <label for="voiceSelect">AI 스튜디오 성우 목소리</label>
+              <select id="voiceSelect">
+                <option value="Kore" selected>Kore · 차분하고 신뢰감 있는 아나운서 톤</option>
+                <option value="Aoede">Aoede · 밝고 부드러운 감성 스토리 톤</option>
+                <option value="Puck">Puck · 경쾌하고 힘 있는 숏폼 홍보 톤</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="ai-tool-row">
+            <button type="button" class="btn-subtle" id="genScriptBtn">1. AI 대본·자막 자동 작성</button>
+            <button type="button" class="btn-subtle" id="genVoiceBtn">2. AI 스튜디오 성우 더빙 생성</button>
+          </div>
+          <div class="ai-tool-row">
+            <button type="button" class="btn-subtle" id="genImagesBtn">3. AI 시네마 화보 3장 자동 생성</button>
+            <button type="button" class="btn-subtle" id="clearVoiceBtn">성우 음성 초기화 (BGM만)</button>
+          </div>
+          <div class="status-line" id="aiStatus">주제를 적고 순서대로 누르면 대본·성우·화보가 아래 편집창에 자동으로 채워집니다.</div>
+          <audio id="voiceAudio" class="voice-preview" controls playsinline></audio>
+        </div>
+
         <div class="panel">
           <div class="panel-title">
             <span>사진 선택</span>
@@ -597,7 +784,7 @@
           <label class="upload-drop">
             <div>
               <div class="upload-label">스마트폰 갤러리에서 사진 1~3장 선택</div>
-              <div class="upload-sub">JPG, PNG 지원 · 모든 처리는 내 기기 안에서 안전하게 실행됩니다</div>
+              <div class="upload-sub">JPG, PNG 지원 · 모든 합성은 내 기기 안에서 안전하게 실행됩니다</div>
             </div>
             <span class="upload-action">사진 고르기</span>
             <input type="file" id="photoInput" accept="image/*" multiple />
@@ -629,31 +816,39 @@
 
         <div class="panel">
           <div class="panel-title">
-            <span>자막 문구</span>
-            <span class="panel-hint">실시간 반영</span>
+            <span>자막 및 내레이션 편집</span>
+            <span class="panel-hint">무제한 무료 수정</span>
           </div>
           <div class="fields">
             <div class="field">
-              <label for="headlineInput">첫 화면 후킹 문구</label>
-              <input type="text" id="headlineInput" maxlength="24" value="오전 8시, 첫 잔의 온도" />
+              <label for="headlineInput">첫 화면 후킹 자막</label>
+              <input type="text" id="headlineInput" maxlength="28" value="오전 8시, 첫 잔의 온도" />
             </div>
             <div class="field">
-              <label for="subcopyInput">핵심 메뉴 또는 혜택 문구</label>
-              <input type="text" id="subcopyInput" maxlength="32" value="바닐라빈 크림 라떼 5,500원" />
+              <label for="subcopyInput">핵심 메뉴 또는 혜택 자막</label>
+              <input type="text" id="subcopyInput" maxlength="36" value="바닐라빈 크림 라떼 5,500원" />
             </div>
             <div class="field">
               <label for="brandInput">엔딩 매장명 또는 브랜드명</label>
-              <input type="text" id="brandInput" maxlength="24" value="메이컷 로스터리" />
+              <input type="text" id="brandInput" maxlength="28" value="메이컷 로스터리" />
+            </div>
+            <div class="field pro-only" id="narrationField">
+              <label for="narrationInput">AI 성우 더빙 대본 (직접 고친 뒤 성우 생성 버튼을 누르면 즉시 재녹음)</label>
+              <textarea id="narrationInput">오전 여덟 시, 첫 잔의 온도가 하루를 바꿉니다. 직접 끓인 마다가스카르 바닐라빈 크림 라떼. 지금 메이컷 로스터리에서 만나보세요.</textarea>
             </div>
           </div>
           <label class="row-toggle">
             <span>전용 앰비언트 배경음악(BGM) 함께 녹음</span>
             <input type="checkbox" id="bgmToggle" checked />
           </label>
+          <label class="row-toggle pro-only" id="hdToggleRow">
+            <span>1080p 풀HD 고화질 출력 (PRO 인증 시 워터마크 자동 제거)</span>
+            <input type="checkbox" id="hdToggle" checked />
+          </label>
         </div>
 
         <div>
-          <button type="button" class="btn-primary" id="renderBtn">9:16 시네마 릴스 렌더링 시작 (9초)</button>
+          <button type="button" class="btn-primary" id="renderBtn">9:16 시네마 릴스 렌더링 시작</button>
           <div class="progress-wrap" id="progressWrap">
             <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
             <div class="progress-status" id="progressStatus">렌더링 준비 중...</div>
@@ -675,38 +870,38 @@
 
     <div class="divider"></div>
 
-    <section class="studio-section" id="pro" aria-label="풀버전 제작 및 프로그램 안내">
+    <section class="studio-section" id="pro" aria-label="PRO 라이선스 및 맞춤 제작 안내">
       <div>
-        <h2>워터마크 없는 15초 풀HD와 AI 성우 더빙까지 한 번에</h2>
-        <p>무료 모바일 체험에서 스타일을 확인하신 뒤, 실제 인스타 릴스·유튜브 쇼츠·매장 TV에 바로 올릴 수 있는 스튜디오 완성본이나 무제한 제작 툴로 확장하실 수 있습니다.</p>
+        <h2>월 구독료 없이 평생 쓰는 스마트폰·PC 겸용 PRO 라이선스</h2>
+        <p>무료 체험에서 9:16 시네마 릴스를 먼저 확인해 보세요. PRO 라이선스 키 1개로 워터마크 완전 제거, 1080p 풀HD, AI 대본·성우·화보 생성까지 무제한으로 사용하실 수 있습니다.</p>
         <div class="cta-links">
-          <a class="cta-primary-link" href="https://kmong.com/gig/870245" target="_blank" rel="noopener">크몽에서 5초 무료 시안 먼저 받아보기</a>
-          <a class="cta-secondary-link" href="https://www.latpeed.com/products/gTWEa" target="_blank" rel="noopener">MayCut PRO v2.0 영구소장 보기</a>
+          <a class="cta-primary-link" href="https://kmong.com/gig/866259" target="_blank" rel="noopener">크몽에서 PRO 라이선스 발급받기</a>
+          <a class="cta-secondary-link" href="https://www.latpeed.com/products/gTWEa" target="_blank" rel="noopener">래피드에서 바로 구매하기</a>
         </div>
       </div>
 
       <table class="price-table">
         <thead>
           <tr>
-            <th>패키지</th>
+            <th>상품</th>
             <th>포함 구성</th>
             <th>안내 가격</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td><strong>시네마 릴스 1편</strong></td>
-            <td>15초 풀HD(1080p) · AI 스튜디오 성우 · 워터마크 제거<span class="price-desc">계약 전 5초 시안 무료 확인 · 48시간 납품</span></td>
-            <td class="price-val">49,000원</td>
-          </tr>
-          <tr>
-            <td><strong>MayCut PRO v2.0</strong></td>
-            <td>내 PC에서 무제한 릴스·쇼츠·웹툰 자동 생성<span class="price-desc">Win/Mac 영구소장 · 월 구독료 없음</span></td>
+            <td><strong>MayCut Mobile + PC PRO</strong></td>
+            <td>스마트폰 웹앱 라이선스 키 + PC v2.0 영구 소장<span class="price-desc">워터마크 0% · AI 대본/성우/화보 무제한 · 월 구독료 없음</span></td>
             <td class="price-val">59,000원</td>
           </tr>
           <tr>
+            <td><strong>시네마 릴스 1편 대행</strong></td>
+            <td>사진 3장 전달 시 15초 풀HD + AI 성우 완성본 납품<span class="price-desc">계약 전 5초 시안 무료 확인 · 48시간 완료</span></td>
+            <td class="price-val">49,000원</td>
+          </tr>
+          <tr>
             <td><strong>매장 TV 4K 무드영상</strong></td>
-            <td>유튜브 광고 없는 1시간 심리스 배경영상 + 로고/QR<span class="price-desc">카페·요가·스터디카페·병원 대기실 USB 영구소장</span></td>
+            <td>유튜브 광고 없는 1시간 심리스 배경영상 + 로고/QR<span class="price-desc">카페·요가·스터디카페·병원 대기실 영구소장</span></td>
             <td class="price-val">190,000원</td>
           </tr>
         </tbody>
@@ -715,19 +910,20 @@
   </main>
 
   <footer>
-    <span>MayCut Studio · 스마트폰·PC 시네마 릴스 자동화</span>
-    <span>홈 화면에 추가하시면 앱처럼 바로 실행됩니다</span>
+    <span>MayCut Studio · 스마트폰·PC AI 시네마 릴스 스튜디오</span>
+    <span>사파리·크롬에서 홈 화면에 추가하면 앱처럼 실행됩니다</span>
   </footer>
 
   <script>
-    const W = 720;
-    const H = 1280;
-    const SCENE_MS = 3000;
-    const TOTAL_MS = 9000;
+    const SUPABASE_RPC_URL = "https://eltecnleehxeejjvgerd.supabase.co/rest/v1/rpc/verify_maycut_license";
+    const SUPABASE_ANON_KEY = "sb_publishable_WeDzHX9H8VypRG5pBvkljQ_e2UPyL1X";
+
+    const DEFAULT_DURATION_MS = 9000;
     const FADE_MS = 450;
 
     const STYLES = {
       cafe: {
+        label: "따뜻한 스페셜티 감성 카페",
         tint: "rgba(38, 22, 10, 0.22)",
         vignette: "rgba(10, 7, 4, 0.62)",
         accent: "#F0C987",
@@ -736,6 +932,7 @@
         chords: [[261.63, 329.63, 392.0, 493.88], [220.0, 261.63, 329.63, 392.0], [174.61, 220.0, 261.63, 329.63]]
       },
       noir: {
+        label: "넷플릭스 영화풍 네온 느와르",
         tint: "rgba(8, 26, 38, 0.34)",
         vignette: "rgba(3, 6, 12, 0.78)",
         accent: "#72DDF7",
@@ -744,6 +941,7 @@
         chords: [[146.83, 220.0, 261.63, 329.63], [130.81, 196.0, 246.94, 293.66], [110.0, 164.81, 220.0, 261.63]]
       },
       promo: {
+        label: "선명하고 깔끔한 매장 홍보 CF",
         tint: "rgba(12, 16, 24, 0.14)",
         vignette: "rgba(8, 10, 15, 0.52)",
         accent: "#FFD166",
@@ -752,6 +950,7 @@
         chords: [[293.66, 369.99, 440.0, 587.33], [329.63, 415.30, 493.88, 659.25], [392.0, 493.88, 587.33, 783.99]]
       },
       wedding: {
+        label: "로맨틱 아이보리 웨딩 화보",
         tint: "rgba(255, 244, 232, 0.14)",
         vignette: "rgba(36, 28, 24, 0.44)",
         accent: "#FFF2DC",
@@ -772,7 +971,9 @@
     const headlineInput = document.getElementById("headlineInput");
     const subcopyInput = document.getElementById("subcopyInput");
     const brandInput = document.getElementById("brandInput");
+    const narrationInput = document.getElementById("narrationInput");
     const bgmToggle = document.getElementById("bgmToggle");
+    const hdToggle = document.getElementById("hdToggle");
     const renderBtn = document.getElementById("renderBtn");
     const previewBtn = document.getElementById("previewBtn");
     const downloadLink = document.getElementById("downloadLink");
@@ -780,14 +981,61 @@
     const progressFill = document.getElementById("progressFill");
     const progressStatus = document.getElementById("progressStatus");
 
+    // PRO controls
+    const proOnlyEls = document.querySelectorAll(".pro-only");
+    const proAuthPanel = document.getElementById("proAuthPanel");
+    const licenseInput = document.getElementById("licenseInput");
+    const verifyLicenseBtn = document.getElementById("verifyLicenseBtn");
+    const licenseBadge = document.getElementById("licenseBadge");
+    const licenseStatus = document.getElementById("licenseStatus");
+    const geminiKeyInput = document.getElementById("geminiKeyInput");
+    const saveKeyBtn = document.getElementById("saveKeyBtn");
+    const keyStatus = document.getElementById("keyStatus");
+    const topicInput = document.getElementById("topicInput");
+    const voiceSelect = document.getElementById("voiceSelect");
+    const genScriptBtn = document.getElementById("genScriptBtn");
+    const genVoiceBtn = document.getElementById("genVoiceBtn");
+    const genImagesBtn = document.getElementById("genImagesBtn");
+    const clearVoiceBtn = document.getElementById("clearVoiceBtn");
+    const aiStatus = document.getElementById("aiStatus");
+    const voiceAudio = document.getElementById("voiceAudio");
+
     let loadedImages = [];
     let rafId = null;
     let isRecording = false;
     let currentBlobUrl = null;
+    let isProUnlocked = false;
+    let voiceWavBuffer = null; // ArrayBuffer (WAV)
+    let voiceDurationMs = 0;
+    let voiceBlobUrl = null;
 
     function getStyleKey() {
       const checked = document.querySelector('input[name="style"]:checked');
       return checked ? checked.value : "cafe";
+    }
+
+    function getTotalMs() {
+      if (voiceDurationMs > 0) {
+        return Math.max(9000, Math.min(22000, Math.ceil(voiceDurationMs + 900)));
+      }
+      return DEFAULT_DURATION_MS;
+    }
+
+    function updateRenderButtonText() {
+      const sec = Math.round(getTotalMs() / 1000);
+      const tag = isProUnlocked ? "PRO 워터마크 0%" : `${sec}초`;
+      renderBtn.textContent = `9:16 시네마 릴스 렌더링 시작 (${tag})`;
+    }
+
+    function setWorkMode(mode) {
+      const showPro = mode === "pro";
+      proOnlyEls.forEach((el) => el.classList.toggle("visible", showPro));
+      updateRenderButtonText();
+    }
+
+    function setAiStatus(msg, cls = "") {
+      aiStatus.textContent = msg;
+      aiStatus.className = "status-line" + (cls ? " " + cls : "");
     }
 
     function loadImage(src) {
@@ -831,7 +1079,7 @@
       outputVideo.pause();
     }
 
-    function drawCoverImage(img, progress, sceneIndex, alpha) {
+    function drawCoverImage(img, progress, sceneIndex, alpha, W, H) {
       const imgRatio = img.width / img.height;
       const canvasRatio = W / H;
       let drawW, drawH;
@@ -842,10 +1090,8 @@
         drawW = W;
         drawH = W / imgRatio;
       }
-
-      // Smooth Ken Burns zoom & subtle pan alternating per scene
       const zoom = sceneIndex % 2 === 0 ? (1.03 + 0.08 * progress) : (1.11 - 0.07 * progress);
-      const panX = (sceneIndex === 1 ? (progress - 0.5) * 28 : (0.5 - progress) * 20);
+      const panX = (sceneIndex === 1 ? (progress - 0.5) * (W * 0.038) : (0.5 - progress) * (W * 0.028));
       const w = drawW * zoom;
       const h = drawH * zoom;
       const x = (W - w) / 2 + panX;
@@ -881,52 +1127,55 @@
 
     function drawFrame(elapsedMs) {
       if (!loadedImages.length) return;
+      const W = canvas.width;
+      const H = canvas.height;
+      const sc = W / 720;
+      const totalMs = getTotalMs();
+      const sceneMs = totalMs / 3;
       const style = STYLES[getStyleKey()] || STYLES.cafe;
-      const clamped = Math.max(0, Math.min(TOTAL_MS - 1, elapsedMs));
-      const sceneIdx = Math.min(2, Math.floor(clamped / SCENE_MS));
-      const sceneT = (clamped - sceneIdx * SCENE_MS) / SCENE_MS;
+      const clamped = Math.max(0, Math.min(totalMs - 1, elapsedMs));
+      const sceneIdx = Math.min(2, Math.floor(clamped / sceneMs));
+      const sceneT = (clamped - sceneIdx * sceneMs) / sceneMs;
 
       ctx.fillStyle = "#080A0F";
       ctx.fillRect(0, 0, W, H);
 
       const curImg = loadedImages[sceneIdx % loadedImages.length];
-      drawCoverImage(curImg, sceneT, sceneIdx, 1);
+      drawCoverImage(curImg, sceneT, sceneIdx, 1, W, H);
 
-      // Crossfade into next scene during final FADE_MS
-      const msInScene = clamped - sceneIdx * SCENE_MS;
-      if (sceneIdx < 2 && msInScene > SCENE_MS - FADE_MS) {
-        const fadeP = (msInScene - (SCENE_MS - FADE_MS)) / FADE_MS;
+      const msInScene = clamped - sceneIdx * sceneMs;
+      if (sceneIdx < 2 && msInScene > sceneMs - FADE_MS) {
+        const fadeP = (msInScene - (sceneMs - FADE_MS)) / FADE_MS;
         const nextImg = loadedImages[(sceneIdx + 1) % loadedImages.length];
-        drawCoverImage(nextImg, 0, sceneIdx + 1, fadeP);
+        drawCoverImage(nextImg, 0, sceneIdx + 1, fadeP, W, H);
       }
 
-      // Cinema color wash & vignette
       ctx.fillStyle = style.tint;
       ctx.fillRect(0, 0, W, H);
 
-      const gradTop = ctx.createLinearGradient(0, 0, 0, 380);
+      const gradTop = ctx.createLinearGradient(0, 0, 0, 380 * sc);
       gradTop.addColorStop(0, style.vignette);
       gradTop.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = gradTop;
-      ctx.fillRect(0, 0, W, 380);
+      ctx.fillRect(0, 0, W, 380 * sc);
 
-      const gradBot = ctx.createLinearGradient(0, H - 460, 0, H);
+      const gradBot = ctx.createLinearGradient(0, H - 460 * sc, 0, H);
       gradBot.addColorStop(0, "rgba(0,0,0,0)");
       gradBot.addColorStop(1, style.vignette);
       ctx.fillStyle = gradBot;
-      ctx.fillRect(0, H - 460, W, 460);
+      ctx.fillRect(0, H - 460 * sc, W, 460 * sc);
 
-      if (style.letterbox > 0) {
+      const lb = Math.round(style.letterbox * sc);
+      if (lb > 0) {
         ctx.fillStyle = "#06080B";
-        ctx.fillRect(0, 0, W, style.letterbox);
-        ctx.fillRect(0, H - style.letterbox, W, style.letterbox);
+        ctx.fillRect(0, 0, W, lb);
+        ctx.fillRect(0, H - lb, W, lb);
       }
 
-      // Scene typography inside safe 9:16 zone
       const enter = easeOutCubic(Math.min(1, msInScene / 550));
-      const exit = msInScene > SCENE_MS - 350 ? 1 - (msInScene - (SCENE_MS - 350)) / 350 : 1;
+      const exit = msInScene > sceneMs - 350 ? 1 - (msInScene - (sceneMs - 350)) / 350 : 1;
       const textAlpha = Math.max(0, Math.min(1, enter * exit));
-      const slideY = (1 - enter) * 24;
+      const slideY = (1 - enter) * 24 * sc;
 
       const headline = (headlineInput.value || "오전 8시, 첫 잔의 온도").trim();
       const subcopy = (subcopyInput.value || "바닐라빈 크림 라떼 5,500원").trim();
@@ -938,61 +1187,320 @@
       ctx.textBaseline = "middle";
 
       if (sceneIdx === 0) {
-        const fontMain = '700 54px "Pretendard Variable", Pretendard, sans-serif';
-        const lines = wrapKorean(headline, W - 120, fontMain);
+        const fontMain = `700 ${Math.round(54 * sc)}px "Pretendard Variable", Pretendard, sans-serif`;
+        const lines = wrapKorean(headline, W - 120 * sc, fontMain);
         ctx.font = fontMain;
         ctx.shadowColor = "rgba(0,0,0,0.72)";
-        ctx.shadowBlur = 20;
+        ctx.shadowBlur = 20 * sc;
         ctx.fillStyle = "#FFFFFF";
-        const baseY = 300 + slideY;
-        lines.forEach((ln, i) => ctx.fillText(ln, W / 2, baseY + i * 70));
+        const baseY = 300 * sc + slideY;
+        lines.forEach((ln, i) => ctx.fillText(ln, W / 2, baseY + i * 70 * sc));
 
         ctx.shadowBlur = 0;
         ctx.fillStyle = style.accent;
-        ctx.fillRect(W / 2 - 44, baseY - 56, 88, 3);
+        ctx.fillRect(W / 2 - 44 * sc, baseY - 56 * sc, 88 * sc, 3 * sc);
       } else if (sceneIdx === 1) {
-        const fontSub = '700 42px "Pretendard Variable", Pretendard, sans-serif';
-        const lines = wrapKorean(subcopy, W - 140, fontSub);
-        const boxH = lines.length * 56 + 44;
-        const boxY = H - 360 + slideY;
+        const fontSub = `700 ${Math.round(42 * sc)}px "Pretendard Variable", Pretendard, sans-serif`;
+        const lines = wrapKorean(subcopy, W - 140 * sc, fontSub);
+        const boxH = lines.length * 56 * sc + 44 * sc;
+        const boxY = H - 360 * sc + slideY;
         ctx.fillStyle = style.barBg;
         ctx.beginPath();
-        ctx.roundRect(56, boxY, W - 112, boxH, 16);
+        ctx.roundRect(56 * sc, boxY, W - 112 * sc, boxH, 16 * sc);
         ctx.fill();
 
         ctx.font = fontSub;
         ctx.fillStyle = "#FFFFFF";
-        lines.forEach((ln, i) => ctx.fillText(ln, W / 2, boxY + 50 + i * 56));
+        lines.forEach((ln, i) => ctx.fillText(ln, W / 2, boxY + 50 * sc + i * 56 * sc));
       } else {
-        const fontBrand = '800 56px "Pretendard Variable", Pretendard, sans-serif';
-        const lines = wrapKorean(brand, W - 120, fontBrand);
-        const cy = H / 2 - 20 + slideY;
+        const fontBrand = `800 ${Math.round(56 * sc)}px "Pretendard Variable", Pretendard, sans-serif`;
+        const lines = wrapKorean(brand, W - 120 * sc, fontBrand);
+        const cy = H / 2 - 20 * sc + slideY;
         ctx.font = fontBrand;
         ctx.shadowColor = "rgba(0,0,0,0.78)";
-        ctx.shadowBlur = 24;
+        ctx.shadowBlur = 24 * sc;
         ctx.fillStyle = "#FFFFFF";
-        lines.forEach((ln, i) => ctx.fillText(ln, W / 2, cy + i * 72));
+        lines.forEach((ln, i) => ctx.fillText(ln, W / 2, cy + i * 72 * sc));
 
         ctx.shadowBlur = 0;
-        ctx.font = '600 28px "Pretendard Variable", Pretendard, sans-serif';
+        ctx.font = `600 ${Math.round(28 * sc)}px "Pretendard Variable", Pretendard, sans-serif`;
         ctx.fillStyle = style.accent;
-        ctx.fillText(subcopy.slice(0, 26), W / 2, cy + lines.length * 72 + 18);
+        ctx.fillText(subcopy.slice(0, 26), W / 2, cy + lines.length * 72 * sc + 18 * sc);
       }
       ctx.restore();
 
-      // Subtle watermark & timeline bar
+      // Watermark ONLY in free mode; PRO license removes it cleanly
       ctx.save();
-      ctx.font = '600 20px "Pretendard Variable", Pretendard, sans-serif';
-      ctx.fillStyle = "rgba(255, 255, 255, 0.56)";
-      ctx.textAlign = "right";
-      ctx.fillText("MayCut Mobile", W - 34, H - Math.max(40, style.letterbox + 26));
+      if (!isProUnlocked) {
+        ctx.font = `600 ${Math.round(20 * sc)}px "Pretendard Variable", Pretendard, sans-serif`;
+        ctx.fillStyle = "rgba(255, 255, 255, 0.56)";
+        ctx.textAlign = "right";
+        ctx.fillText("MayCut Mobile", W - 34 * sc, H - Math.max(40 * sc, lb + 26 * sc));
+      }
 
-      const barY = H - Math.max(18, style.letterbox + 8);
+      const barY = H - Math.max(18 * sc, lb + 8 * sc);
       ctx.fillStyle = "rgba(255,255,255,0.22)";
-      ctx.fillRect(34, barY, W - 68, 4);
+      ctx.fillRect(34 * sc, barY, W - 68 * sc, 4 * sc);
       ctx.fillStyle = style.accent;
-      ctx.fillRect(34, barY, (W - 68) * (clamped / TOTAL_MS), 4);
+      ctx.fillRect(34 * sc, barY, (W - 68 * sc) * (clamped / totalMs), 4 * sc);
       ctx.restore();
+    }
+
+    // ---- License verification via Seoul Supabase RPC ----
+    async function verifyLicenseKey(rawKey, silent = false) {
+      const k = (rawKey || "").trim().toUpperCase();
+      if (k.length < 6) {
+        if (!silent) {
+          licenseStatus.textContent = "올바른 라이선스 키를 입력해 주세요.";
+          licenseStatus.className = "status-line err";
+        }
+        return false;
+      }
+      verifyLicenseBtn.disabled = true;
+      if (!silent) {
+        licenseStatus.textContent = "라이선스 인증 확인 중...";
+        licenseStatus.className = "status-line";
+      }
+      try {
+        const res = await fetch(SUPABASE_RPC_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": "Bearer " + SUPABASE_ANON_KEY
+          },
+          body: JSON.stringify({ p_key: k })
+        });
+        const data = await res.json();
+        if (data && data.valid === true) {
+          isProUnlocked = true;
+          localStorage.setItem("maycut_license_key", k);
+          licenseInput.value = k;
+          licenseBadge.textContent = "PRO 인증 완료 · 워터마크 0%";
+          licenseBadge.className = "panel-hint ok";
+          licenseStatus.textContent = "PRO 라이선스가 활성화되었습니다. 워터마크 제거 및 AI 스튜디오 기능을 무제한 사용하실 수 있습니다.";
+          licenseStatus.className = "status-line ok";
+          proAuthPanel.classList.add("pro-active");
+          updateRenderButtonText();
+          drawFrame(600);
+          return true;
+        } else {
+          isProUnlocked = false;
+          localStorage.removeItem("maycut_license_key");
+          licenseBadge.textContent = "미인증 (워터마크 표시)";
+          licenseBadge.className = "panel-hint";
+          licenseStatus.textContent = "유효하지 않거나 만료된 라이선스 키입니다. 구매처에서 발급된 키를 확인해 주세요.";
+          licenseStatus.className = "status-line err";
+          updateRenderButtonText();
+          return false;
+        }
+      } catch (err) {
+        licenseStatus.textContent = "네트워크 오류로 인증에 실패했습니다. 잠시 후 다시 시도해 주세요.";
+        licenseStatus.className = "status-line err";
+        return false;
+      } finally {
+        verifyLicenseBtn.disabled = false;
+      }
+    }
+
+    function requireProAndKey() {
+      if (!isProUnlocked) {
+        setAiStatus("먼저 위 칸에서 PRO 라이선스 키를 인증해 주세요.", "err");
+        return null;
+      }
+      const apiKey = (geminiKeyInput.value || localStorage.getItem("maycut_gemini_key") || "").trim();
+      if (!apiKey || apiKey.length < 15) {
+        setAiStatus("먼저 본인 Google Gemini API 키를 입력하고 저장해 주세요.", "err");
+        return null;
+      }
+      return apiKey;
+    }
+
+    // ---- AI #1: Gemini 2.5 Flash Korean Script & Subtitles ----
+    async function generateAiScript() {
+      const apiKey = requireProAndKey();
+      if (!apiKey) return;
+      const topic = (topicInput.value || "").trim();
+      if (!topic) {
+        setAiStatus("주제를 한 줄 입력해 주세요.", "err");
+        return;
+      }
+      const styleLabel = (STYLES[getStyleKey()] || STYLES.cafe).label;
+      genScriptBtn.disabled = true;
+      setAiStatus("AI가 후킹 자막 3줄과 성우 대본을 작성하고 있습니다...");
+      try {
+        const prompt = [
+          `너는 한국 소상공인·브랜드 9:16 릴스 전문 카피라이터다.`,
+          `주제: ${topic}`,
+          `연출 분위기: ${styleLabel}`,
+          `아래 JSON 형식으로만 답하라 (마크다운 코드블록 없이 순수 JSON):`,
+          `{"headline":"첫 화면 강렬한 후킹 자막(공백 포함 16자 이내)","subcopy":"핵심 메뉴/가격/혜택 자막(공백 포함 24자 이내)","brand":"엔딩 브랜드/매장명(14자 이내)","narration":"한국어 성우가 10~13초 동안 자연스럽게 읽을 광고 내레이션 2~3문장(과장 금지, 자연스러운 구어체)"}`
+        ].join("\n");
+
+        const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: "application/json", temperature: 0.7 }
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
+        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        const parsed = JSON.parse(rawText.replace(/```json|```/g, "").trim());
+        if (parsed.headline) headlineInput.value = parsed.headline.slice(0, 28);
+        if (parsed.subcopy) subcopyInput.value = parsed.subcopy.slice(0, 36);
+        if (parsed.brand) brandInput.value = parsed.brand.slice(0, 28);
+        if (parsed.narration) narrationInput.value = parsed.narration;
+        switchToCanvasMode();
+        drawFrame(600);
+        setAiStatus("AI 대본과 자막이 자동 입력되었습니다. 마음에 안 드는 단어는 아래에서 무료로 바로 수정하세요.", "ok");
+      } catch (err) {
+        setAiStatus(`대본 생성 오류: ${err.message}`, "err");
+      } finally {
+        genScriptBtn.disabled = false;
+      }
+    }
+
+    // ---- PCM 24kHz 16-bit mono -> WAV ArrayBuffer helper ----
+    function pcmBase64ToWavBuffer(b64, sampleRate = 24000) {
+      const bin = atob(b64);
+      const pcmLen = bin.length;
+      const buf = new ArrayBuffer(44 + pcmLen);
+      const view = new DataView(buf);
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + pcmLen, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, pcmLen, true);
+      const bytes = new Uint8Array(buf, 44);
+      for (let i = 0; i < pcmLen; i++) bytes[i] = bin.charCodeAt(i);
+      return buf;
+    }
+
+    // ---- AI #2: Gemini 2.5 Flash Preview Studio TTS ----
+    async function generateAiVoice() {
+      const apiKey = requireProAndKey();
+      if (!apiKey) return;
+      const script = (narrationInput.value || "").trim();
+      if (!script) {
+        setAiStatus("먼저 성우가 읽을 내레이션 대본을 입력해 주세요.", "err");
+        return;
+      }
+      const voiceName = voiceSelect.value || "Kore";
+      genVoiceBtn.disabled = true;
+      setAiStatus(`AI 스튜디오 성우(${voiceName})가 한국어 더빙을 녹음 중입니다... (5~15초)`);
+      try {
+        const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `자연스럽고 신뢰감 있는 한국어 광고 내레이션 톤으로 또렷하게 읽어주세요:\n${script}` }] }],
+            generationConfig: {
+              responseModalities: ["AUDIO"],
+              speechConfig: {
+                voiceConfig: { prebuiltVoiceConfig: { voiceName } }
+              }
+            }
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
+        const inline = data.candidates?.[0]?.content?.parts?.find((p) => p.inlineData)?.inlineData;
+        if (!inline || !inline.data) throw new Error("오디오 응답 데이터가 비어 있습니다.");
+
+        const mime = inline.mimeType || "";
+        let wavBuf;
+        if (mime.includes("wav")) {
+          const bin = atob(inline.data);
+          wavBuf = new ArrayBuffer(bin.length);
+          const arr = new Uint8Array(wavBuf);
+          for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        } else {
+          const rateMatch = mime.match(/rate=(\d+)/);
+          const rate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+          wavBuf = pcmBase64ToWavBuffer(inline.data, rate);
+        }
+
+        voiceWavBuffer = wavBuf;
+        const wavBlob = new Blob([wavBuf], { type: "audio/wav" });
+        if (voiceBlobUrl) URL.revokeObjectURL(voiceBlobUrl);
+        voiceBlobUrl = URL.createObjectURL(wavBlob);
+        voiceAudio.src = voiceBlobUrl;
+        voiceAudio.classList.add("ready");
+
+        // Measure exact audio duration
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const tempCtx = new AudioCtx();
+        const decoded = await tempCtx.decodeAudioData(wavBuf.slice(0));
+        voiceDurationMs = Math.round(decoded.duration * 1000);
+        await tempCtx.close();
+
+        updateRenderButtonText();
+        setAiStatus(`스튜디오 성우 더빙 완료 (${(voiceDurationMs / 1000).toFixed(1)}초) — 렌더링 시 영상 길이가 자동으로 맞춰집니다.`, "ok");
+      } catch (err) {
+        setAiStatus(`성우 생성 오류: ${err.message}`, "err");
+      } finally {
+        genVoiceBtn.disabled = false;
+      }
+    }
+
+    // ---- AI #3: Gemini 2.5 Flash Image (Nano Banana 3-scene vertical visuals) ----
+    async function generateAiImages() {
+      const apiKey = requireProAndKey();
+      if (!apiKey) return;
+      const topic = (topicInput.value || "").trim();
+      if (!topic) {
+        setAiStatus("화보를 생성할 주제를 한 줄 입력해 주세요.", "err");
+        return;
+      }
+      const styleLabel = (STYLES[getStyleKey()] || STYLES.cafe).label;
+      const shots = [
+        `9:16 vertical ultra-crisp commercial cinema macro close-up photography for: ${topic}. Aesthetic: ${styleLabel}. Dramatic studio lighting, shallow depth of field, zero text, no letters, no logos.`,
+        `9:16 vertical lifestyle medium action shot showing craft, texture, and warm atmosphere for: ${topic}. Aesthetic: ${styleLabel}. Editorial magazine quality, zero text, no letters, no watermark.`,
+        `9:16 vertical inviting wide hero architectural composition with clean negative space in the upper middle for: ${topic}. Aesthetic: ${styleLabel}. High-end commercial photography, zero text, no letters.`
+      ];
+      genImagesBtn.disabled = true;
+      const newUrls = [];
+      try {
+        for (let i = 0; i < 3; i++) {
+          setAiStatus(`AI 시네마 화보 ${i + 1}/3장 생성 중... (장당 5~10초)`);
+          const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: shots[i] }] }],
+              generationConfig: { responseModalities: ["IMAGE"] }
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
+          const imgPart = data.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data);
+          if (!imgPart) throw new Error(`장면 ${i + 1} 이미지를 받지 못했습니다.`);
+          const mime = imgPart.inlineData.mimeType || "image/png";
+          newUrls.push(`data:${mime};base64,${imgPart.inlineData.data}`);
+        }
+        loadedImages = await Promise.all(newUrls.map(loadImage));
+        renderThumbs(newUrls);
+        photoCountLabel.textContent = "AI 시네마 화보 3장 적용 완료";
+        switchToCanvasMode();
+        drawFrame(600);
+        setAiStatus("AI 시네마 화보 3장이 장면에 바로 적용되었습니다!", "ok");
+      } catch (err) {
+        setAiStatus(`AI 화보 생성 오류: ${err.message}`, "err");
+      } finally {
+        genImagesBtn.disabled = false;
+      }
     }
 
     function stopPreview() {
@@ -1006,12 +1514,17 @@
       if (isRecording) return;
       switchToCanvasMode();
       stopPreview();
+      const totalMs = getTotalMs();
       const start = performance.now();
       previewBtn.textContent = "미리보기 재생 중...";
+      if (voiceBlobUrl) {
+        voiceAudio.currentTime = 0;
+        voiceAudio.play().catch(() => {});
+      }
       function step(now) {
         const elapsed = now - start;
-        if (elapsed >= TOTAL_MS) {
-          drawFrame(TOTAL_MS - 1);
+        if (elapsed >= totalMs) {
+          drawFrame(totalMs - 1);
           previewBtn.textContent = "실시간 미리보기 다시 재생";
           rafId = null;
           return;
@@ -1022,42 +1535,66 @@
       rafId = requestAnimationFrame(step);
     }
 
-    function createAmbientBgmTrack(styleKey) {
+    async function createMixedAudioTrack(styleKey, totalMs) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return null;
       const ac = new AudioCtx();
       const dest = ac.createMediaStreamDestination();
-      const master = ac.createGain();
-      master.gain.setValueAtTime(0.001, ac.currentTime);
-      master.gain.linearRampToValueAtTime(0.18, ac.currentTime + 0.8);
-      master.gain.setValueAtTime(0.18, ac.currentTime + 8.0);
-      master.gain.linearRampToValueAtTime(0.001, ac.currentTime + 9.0);
-      master.connect(dest);
+      const totalSec = totalMs / 1000;
+      let hasAnyAudio = false;
 
-      const filter = ac.createBiquadFilter();
-      filter.type = "lowpass";
-      filter.frequency.value = styleKey === "noir" ? 700 : 1400;
-      filter.connect(master);
+      if (bgmToggle.checked) {
+        hasAnyAudio = true;
+        const bgmLevel = voiceWavBuffer ? 0.08 : 0.18;
+        const master = ac.createGain();
+        master.gain.setValueAtTime(0.001, ac.currentTime);
+        master.gain.linearRampToValueAtTime(bgmLevel, ac.currentTime + 0.7);
+        master.gain.setValueAtTime(bgmLevel, ac.currentTime + Math.max(1, totalSec - 1.0));
+        master.gain.linearRampToValueAtTime(0.001, ac.currentTime + totalSec);
+        master.connect(dest);
 
-      const style = STYLES[styleKey] || STYLES.cafe;
-      style.chords.forEach((chord, idx) => {
-        const t0 = ac.currentTime + idx * 3.0;
-        const t1 = t0 + 3.05;
-        chord.forEach((freq) => {
-          const osc = ac.createOscillator();
-          const g = ac.createGain();
-          osc.type = styleKey === "noir" ? "sawtooth" : "triangle";
-          osc.frequency.setValueAtTime(freq, t0);
-          g.gain.setValueAtTime(0.001, t0);
-          g.gain.linearRampToValueAtTime(0.16 / chord.length, t0 + 0.35);
-          g.gain.linearRampToValueAtTime(0.001, t1);
-          osc.connect(g);
-          g.connect(filter);
-          osc.start(t0);
-          osc.stop(t1);
+        const filter = ac.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.value = styleKey === "noir" ? 700 : 1400;
+        filter.connect(master);
+
+        const style = STYLES[styleKey] || STYLES.cafe;
+        const segSec = totalSec / style.chords.length;
+        style.chords.forEach((chord, idx) => {
+          const t0 = ac.currentTime + idx * segSec;
+          const t1 = t0 + segSec + 0.05;
+          chord.forEach((freq) => {
+            const osc = ac.createOscillator();
+            const g = ac.createGain();
+            osc.type = styleKey === "noir" ? "sawtooth" : "triangle";
+            osc.frequency.setValueAtTime(freq, t0);
+            g.gain.setValueAtTime(0.001, t0);
+            g.gain.linearRampToValueAtTime(0.16 / chord.length, t0 + 0.35);
+            g.gain.linearRampToValueAtTime(0.001, t1);
+            osc.connect(g);
+            g.connect(filter);
+            osc.start(t0);
+            osc.stop(t1);
+          });
         });
-      });
+      }
 
+      if (voiceWavBuffer) {
+        hasAnyAudio = true;
+        const decoded = await ac.decodeAudioData(voiceWavBuffer.slice(0));
+        const src = ac.createBufferSource();
+        src.buffer = decoded;
+        const vGain = ac.createGain();
+        vGain.gain.value = 1.0;
+        src.connect(vGain);
+        vGain.connect(dest);
+        src.start(ac.currentTime + 0.25);
+      }
+
+      if (!hasAnyAudio) {
+        await ac.close();
+        return null;
+      }
       return { ac, stream: dest.stream };
     }
 
@@ -1066,11 +1603,16 @@
       stopPreview();
       switchToCanvasMode();
 
+      const useFullHd = isProUnlocked && hdToggle.checked;
+      canvas.width = useFullHd ? 1080 : 720;
+      canvas.height = useFullHd ? 1920 : 1280;
+      const totalMs = getTotalMs();
+
       if (typeof MediaRecorder === "undefined" || !canvas.captureStream) {
         playLivePreview();
         progressWrap.classList.add("active");
         progressFill.style.width = "100%";
-        progressStatus.textContent = "현재 브라우저는 녹화 API를 지원하지 않아 실시간 미리보기로 재생했습니다. Safari 최신 버전 또는 Chrome에서 파일 저장이 가능합니다.";
+        progressStatus.textContent = "현재 브라우저는 녹화 API를 지원하지 않아 실시간 미리보기로 재생했습니다. 최신 Safari 또는 Chrome에서 저장할 수 있습니다.";
         return;
       }
 
@@ -1079,19 +1621,17 @@
       downloadLink.classList.remove("ready");
       progressWrap.classList.add("active");
       progressFill.style.width = "0%";
-      progressStatus.textContent = "9:16 시네마 프레임 렌더링 중... (0%)";
+      progressStatus.textContent = `9:16 ${useFullHd ? "1080p 풀HD" : "720p"} 렌더링 중... (0%)`;
 
       const videoStream = canvas.captureStream(30);
       let audioCtxObj = null;
-      if (bgmToggle.checked) {
-        try {
-          audioCtxObj = createAmbientBgmTrack(getStyleKey());
-          if (audioCtxObj) {
-            audioCtxObj.stream.getAudioTracks().forEach((tr) => videoStream.addTrack(tr));
-          }
-        } catch (err) {
-          console.warn("BGM synth skipped:", err);
+      try {
+        audioCtxObj = await createMixedAudioTrack(getStyleKey(), totalMs);
+        if (audioCtxObj) {
+          audioCtxObj.stream.getAudioTracks().forEach((tr) => videoStream.addTrack(tr));
         }
+      } catch (err) {
+        console.warn("Audio mix skipped:", err);
       }
 
       const candidates = [
@@ -1110,8 +1650,9 @@
       }
 
       const chunks = [];
+      const bps = useFullHd ? 5500000 : 3800000;
       const recorder = picked.mime
-        ? new MediaRecorder(videoStream, { mimeType: picked.mime, videoBitsPerSecond: 3800000 })
+        ? new MediaRecorder(videoStream, { mimeType: picked.mime, videoBitsPerSecond: bps })
         : new MediaRecorder(videoStream);
 
       recorder.ondataavailable = (e) => {
@@ -1128,11 +1669,11 @@
       await new Promise((resolve) => {
         function tick(now) {
           const elapsed = now - start;
-          const pct = Math.min(100, Math.round((elapsed / TOTAL_MS) * 100));
+          const pct = Math.min(100, Math.round((elapsed / totalMs) * 100));
           drawFrame(elapsed);
           progressFill.style.width = `${pct}%`;
-          progressStatus.textContent = `9:16 시네마 프레임 렌더링 중... (${pct}%)`;
-          if (elapsed >= TOTAL_MS) {
+          progressStatus.textContent = `9:16 ${useFullHd ? "1080p 풀HD" : "720p"} 렌더링 중... (${pct}%)`;
+          if (elapsed >= totalMs) {
             resolve();
             return;
           }
@@ -1164,11 +1705,42 @@
 
       const mb = (blob.size / (1024 * 1024)).toFixed(2);
       progressFill.style.width = "100%";
-      progressStatus.textContent = `렌더링 완료 (${mb} MB · ${picked.ext.toUpperCase()}) — 지금 바로 재생하거나 저장하세요.`;
+      progressStatus.textContent = `렌더링 완료 (${mb} MB · ${picked.ext.toUpperCase()}${isProUnlocked ? " · 워터마크 0%" : ""}) — 지금 바로 저장하세요.`;
 
       isRecording = false;
       renderBtn.disabled = false;
     }
+
+    // Event bindings
+    document.querySelectorAll('input[name="workMode"]').forEach((r) => {
+      r.addEventListener("change", () => setWorkMode(r.value));
+    });
+
+    verifyLicenseBtn.addEventListener("click", () => verifyLicenseKey(licenseInput.value, false));
+
+    saveKeyBtn.addEventListener("click", () => {
+      const k = geminiKeyInput.value.trim();
+      if (!k || k.length < 15) {
+        keyStatus.textContent = "유효한 Google Gemini API 키(AIza...)를 입력해 주세요.";
+        keyStatus.className = "status-line err";
+        return;
+      }
+      localStorage.setItem("maycut_gemini_key", k);
+      keyStatus.textContent = "API 키가 이 기기 브라우저에 안전하게 저장되었습니다.";
+      keyStatus.className = "status-line ok";
+    });
+
+    genScriptBtn.addEventListener("click", generateAiScript);
+    genVoiceBtn.addEventListener("click", generateAiVoice);
+    genImagesBtn.addEventListener("click", generateAiImages);
+    clearVoiceBtn.addEventListener("click", () => {
+      voiceWavBuffer = null;
+      voiceDurationMs = 0;
+      voiceAudio.classList.remove("ready");
+      voiceAudio.src = "";
+      updateRenderButtonText();
+      setAiStatus("AI 성우 음성을 초기화했습니다. BGM 전용 9초 모드로 돌아갑니다.");
+    });
 
     photoInput.addEventListener("change", async (e) => {
       const files = Array.from(e.target.files || []).slice(0, 3);
@@ -1187,7 +1759,8 @@
       el.addEventListener("input", () => {
         if (!isRecording) {
           switchToCanvasMode();
-          drawFrame(el === headlineInput ? 600 : el === subcopyInput ? 3800 : 7000);
+          const t = getTotalMs();
+          drawFrame(el === headlineInput ? t * 0.1 : el === subcopyInput ? t * 0.45 : t * 0.8);
         }
       });
     });
@@ -1204,7 +1777,22 @@
     previewBtn.addEventListener("click", playLivePreview);
     renderBtn.addEventListener("click", renderReelVideo);
 
-    loadSamples();
+    // Restore saved license & API key cleanly on boot
+    (async function boot() {
+      await loadSamples();
+      const savedKey = localStorage.getItem("maycut_gemini_key");
+      if (savedKey) {
+        geminiKeyInput.value = savedKey;
+        keyStatus.textContent = "저장된 API 키가 불러와졌습니다.";
+        keyStatus.className = "status-line ok";
+      }
+      const savedLic = localStorage.getItem("maycut_license_key");
+      if (savedLic) {
+        licenseInput.value = savedLic;
+        await verifyLicenseKey(savedLic, true);
+      }
+      updateRenderButtonText();
+    })();
   </script>
 </body>
 </html>
