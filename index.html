@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MayCut Mobile | 스마트폰 사진 3장으로 9:16 시네마 릴스 만들기</title>
+  <meta name="description" content="PC 설치 없이 스마트폰 사진 3장만 올리면 9:16 시네마 릴스를 바로 렌더링하고 저장하는 모바일 스튜디오입니다." />
+  <meta name="theme-color" content="#0C0F14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MayCut" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <meta property="og:title" content="MayCut Mobile | 스마트폰 사진 3장으로 9:16 시네마 릴스" />
+  <meta property="og:description" content="앱 설치 없이 폰 사진 3장만 올려 9초 시네마 릴스를 바로 확인하고 저장해 보세요." />
+  <meta property="og:image" content="https://sswooha-crypto.github.io/maycut-mobile/samples/sample1.jpg" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <style>
+    :root {
+      --bg: #0C0F14;
+      --surface: #141923;
+      --surface-2: #1B2230;
+      --border: rgba(243, 245, 248, 0.11);
+      --border-strong: rgba(226, 180, 99, 0.48);
+      --text: #F3F5F8;
+      --muted: #A5AEBC;
+      --accent: #E2B463;
+      --accent-hover: #ECC57D;
+      --accent-ink: #0C0F14;
+      --ok: #59D19E;
+      --text-heading: clamp(1.375rem, 2.2vw, 1.625rem);
+      --text-body: 0.96875rem;
+      --text-sm: 0.84375rem;
+      --radius: 14px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      font-size: 16px;
+      line-height: 1.55;
+      word-break: keep-all;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* Top utility bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(12, 15, 20, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.0625rem;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .brand img {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: block;
+    }
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: var(--text-sm);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .top-nav a {
+      transition: color 180ms var(--ease);
+    }
+    .top-nav a:hover { color: var(--text); }
+
+    /* Main workbench opens immediately above the fold */
+    .shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    .intro-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px 24px;
+      margin-bottom: 24px;
+    }
+    .intro-bar h1 {
+      font-size: clamp(1.625rem, 3.2vw, 2.25rem);
+      font-weight: 750;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+    }
+    .intro-bar p {
+      font-size: var(--text-body);
+      color: var(--muted);
+      max-width: 56ch;
+    }
+
+    .workbench {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(300px, 380px);
+      gap: 32px;
+      align-items: start;
+    }
+
+    /* Controls column */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .panel-title {
+      font-size: var(--text-body);
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .panel-hint {
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    /* Photo picker */
+    .upload-drop {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 1px dashed var(--border-strong);
+      border-radius: 10px;
+      background: rgba(226, 180, 99, 0.05);
+      cursor: pointer;
+      transition: background-color 180ms var(--ease), border-color 180ms var(--ease);
+    }
+    .upload-drop:hover {
+      background: rgba(226, 180, 99, 0.1);
+      border-color: var(--accent);
+    }
+    .upload-drop input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .upload-label {
+      font-size: var(--text-body);
+      font-weight: 600;
+      color: var(--text);
+    }
+    .upload-sub {
+      font-size: var(--text-sm);
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .upload-action {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .thumbs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .thumb-slot {
+      position: relative;
+      aspect-ratio: 9 / 12;
+      border-radius: 9px;
+      overflow: hidden;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .thumb-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .thumb-num {
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #FFFFFF;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+    }
+
+    .sample-link {
+      margin-top: 10px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: var(--text-sm);
+      font-family: inherit;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      transition: color 180ms var(--ease);
+    }
+    .sample-link:hover { color: var(--text); }
+
+    /* Connected segmented control for cinema style */
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .segmented input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .segmented label {
+      text-align: center;
+      padding: 10px 6px;
+      border-radius: 7px;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background-color 180ms var(--ease), color 180ms var(--ease);
+    }
+    .segmented input:checked + label {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    /* Form inputs */
+    .fields {
+      display: grid;
+      gap: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: var(--text-sm);
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+    .field input[type="text"] {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: var(--text-body);
+      transition: border-color 180ms var(--ease);
+    }
+    .field input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .row-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: var(--text-sm);
+      color: var(--muted);
+    }
+    .row-toggle input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Primary action */
+    .btn-primary {
+      width: 100%;
+      padding: 15px 18px;
+      border: none;
+      border-radius: 11px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-family: inherit;
+      font-size: var(--text-body);
+      font-weight: 750;
+      cursor: pointer;
+      transition: background-color 180ms var(--ease), transform 180ms var(--ease);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .progress-wrap {
+      margin-top: 12px;
+      display: none;
+    }
+    .progress-wrap.active { display: block; }
+    .progress-track {
+      height: 6px;
+      background: var(--surface-2);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 140ms linear;
+    }
+    .progress-status {
+      margin-top: 6px;
+      font-size: var(--text-sm);
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Stage column (9:16 phone preview) */
+    .stage-col {
+      position: sticky;
+      top: 76px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .phone-frame {
+      width: 100%;
+      max-width: 340px;
+      aspect-ratio: 9 / 16;
+      background: #06080B;
+      border-radius: 26px;
+      border: 1px solid rgba(243, 245, 248, 0.16);
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .phone-frame canvas,
+    .phone-frame video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+    .phone-frame video {
+      display: none;
+      background: #000;
+    }
+    .phone-frame.has-video canvas { display: none; }
+    .phone-frame.has-video video { display: block; }
+
+    .stage-actions {
+      width: 100%;
+      max-width: 340px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .text-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      cursor: pointer;
+      padding: 6px 2px;
+      transition: color 180ms var(--ease);
+    }
+    .text-btn:hover { color: var(--text); }
+    .download-link {
+      display: none;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      color: var(--ok);
+      padding: 8px 14px;
+      border: 1px solid rgba(89, 209, 158, 0.4);
+      border-radius: 8px;
+      transition: background-color 180ms var(--ease);
+    }
+    .download-link.ready { display: inline-block; }
+    .download-link:hover { background: rgba(89, 209, 158, 0.12); }
+
+    /* Full Studio / Pro section below workbench */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 56px 0 44px;
+    }
+
+    .studio-section {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      gap: 36px;
+      align-items: start;
+    }
+    .studio-section h2 {
+      font-size: var(--text-heading);
+      font-weight: 750;
+      letter-spacing: -0.025em;
+      line-height: 1.3;
+      margin-bottom: 12px;
+    }
+    .studio-section p {
+      font-size: var(--text-body);
+      color: var(--muted);
+      max-width: 52ch;
+      margin-bottom: 20px;
+    }
+
+    .price-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--text-body);
+    }
+    .price-table th,
+    .price-table td {
+      text-align: left;
+      padding: 14px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .price-table th {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .price-val {
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .price-desc {
+      display: block;
+      font-size: var(--text-sm);
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .cta-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      margin-top: 22px;
+    }
+    .cta-primary-link {
+      display: inline-block;
+      padding: 13px 20px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: var(--text-body);
+      font-weight: 700;
+      transition: background-color 180ms var(--ease);
+    }
+    .cta-primary-link:hover { background: var(--accent-hover); }
+    .cta-secondary-link {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--muted);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      transition: color 180ms var(--ease);
+    }
+    .cta-secondary-link:hover { color: var(--text); }
+
+    footer {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 20px 44px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: var(--text-sm);
+      color: var(--muted);
+    }
+
+    @media (max-width: 860px) {
+      .workbench {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+      .stage-col {
+        position: static;
+        order: -1;
+      }
+      .phone-frame {
+        max-width: 280px;
+      }
+      .stage-actions {
+        max-width: 280px;
+      }
+      .studio-section {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+      .top-nav { gap: 12px; }
+      .top-nav a:first-child { display: none; }
+      .segmented { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#studio">
+        <img src="./icon.svg" alt="MayCut" />
+        <span>MayCut Mobile</span>
+      </a>
+      <nav class="top-nav" aria-label="주요 메뉴">
+        <a href="#studio">스튜디오</a>
+        <a href="#pro">풀버전 제작</a>
+        <a href="https://kmong.com/gig/870245" target="_blank" rel="noopener">크몽 의뢰</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell" id="studio">
+    <div class="intro-bar">
+      <h1>폰 사진 3장으로 9초 시네마 릴스</h1>
+      <p>앱 설치 없이 내 스마트폰 갤러리 사진만 선택하면 지금 바로 9:16 세로 릴스를 렌더링해 저장할 수 있습니다.</p>
+    </div>
+
+    <div class="workbench">
+      <section class="controls" aria-label="릴스 제작 설정">
+        <div class="panel">
+          <div class="panel-title">
+            <span>사진 선택</span>
+            <span class="panel-hint" id="photoCountLabel">샘플 3장 적용 중</span>
+          </div>
+          <label class="upload-drop">
+            <div>
+              <div class="upload-label">스마트폰 갤러리에서 사진 1~3장 선택</div>
+              <div class="upload-sub">JPG, PNG 지원 · 모든 처리는 내 기기 안에서 안전하게 실행됩니다</div>
+            </div>
+            <span class="upload-action">사진 고르기</span>
+            <input type="file" id="photoInput" accept="image/*" multiple />
+          </label>
+          <div class="thumbs" id="thumbGrid">
+            <div class="thumb-slot"><img src="./samples/sample1.jpg" alt="장면 1" /><span class="thumb-num">1</span></div>
+            <div class="thumb-slot"><img src="./samples/sample2.jpg" alt="장면 2" /><span class="thumb-num">2</span></div>
+            <div class="thumb-slot"><img src="./samples/sample3.jpg" alt="장면 3" /><span class="thumb-num">3</span></div>
+          </div>
+          <button type="button" class="sample-link" id="resetSamplesBtn">기본 카페 샘플 사진 3장으로 되돌리기</button>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <span>연출 스타일</span>
+            <span class="panel-hint">색감 · 자막 · BGM 자동 맞춤</span>
+          </div>
+          <div class="segmented" role="radiogroup" aria-label="연출 스타일 선택">
+            <input type="radio" name="style" id="st-cafe" value="cafe" checked />
+            <label for="st-cafe">감성 카페</label>
+            <input type="radio" name="style" id="st-noir" value="noir" />
+            <label for="st-noir">네온 느와르</label>
+            <input type="radio" name="style" id="st-promo" value="promo" />
+            <label for="st-promo">매장 홍보</label>
+            <input type="radio" name="style" id="st-wedding" value="wedding" />
+            <label for="st-wedding">웨딩 화보</label>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <span>자막 문구</span>
+            <span class="panel-hint">실시간 반영</span>
+          </div>
+          <div class="fields">
+            <div class="field">
+              <label for="headlineInput">첫 화면 후킹 문구</label>
+              <input type="text" id="headlineInput" maxlength="24" value="오전 8시, 첫 잔의 온도" />
+            </div>
+            <div class="field">
+              <label for="subcopyInput">핵심 메뉴 또는 혜택 문구</label>
+              <input type="text" id="subcopyInput" maxlength="32" value="바닐라빈 크림 라떼 5,500원" />
+            </div>
+            <div class="field">
+              <label for="brandInput">엔딩 매장명 또는 브랜드명</label>
+              <input type="text" id="brandInput" maxlength="24" value="메이컷 로스터리" />
+            </div>
+          </div>
+          <label class="row-toggle">
+            <span>전용 앰비언트 배경음악(BGM) 함께 녹음</span>
+            <input type="checkbox" id="bgmToggle" checked />
+          </label>
+        </div>
+
+        <div>
+          <button type="button" class="btn-primary" id="renderBtn">9:16 시네마 릴스 렌더링 시작 (9초)</button>
+          <div class="progress-wrap" id="progressWrap">
+            <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+            <div class="progress-status" id="progressStatus">렌더링 준비 중...</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="stage-col" aria-label="9:16 실시간 미리보기">
+        <div class="phone-frame" id="phoneFrame">
+          <canvas id="stageCanvas" width="720" height="1280"></canvas>
+          <video id="outputVideo" controls playsinline loop></video>
+        </div>
+        <div class="stage-actions">
+          <button type="button" class="text-btn" id="previewBtn">실시간 미리보기 재생</button>
+          <a class="download-link" id="downloadLink" download="maycut_mobile_reel.webm">영상 파일 저장</a>
+        </div>
+      </aside>
+    </div>
+
+    <div class="divider"></div>
+
+    <section class="studio-section" id="pro" aria-label="풀버전 제작 및 프로그램 안내">
+      <div>
+        <h2>워터마크 없는 15초 풀HD와 AI 성우 더빙까지 한 번에</h2>
+        <p>무료 모바일 체험에서 스타일을 확인하신 뒤, 실제 인스타 릴스·유튜브 쇼츠·매장 TV에 바로 올릴 수 있는 스튜디오 완성본이나 무제한 제작 툴로 확장하실 수 있습니다.</p>
+        <div class="cta-links">
+          <a class="cta-primary-link" href="https://kmong.com/gig/870245" target="_blank" rel="noopener">크몽에서 5초 무료 시안 먼저 받아보기</a>
+          <a class="cta-secondary-link" href="https://www.latpeed.com/products/gTWEa" target="_blank" rel="noopener">MayCut PRO v2.0 영구소장 보기</a>
+        </div>
+      </div>
+
+      <table class="price-table">
+        <thead>
+          <tr>
+            <th>패키지</th>
+            <th>포함 구성</th>
+            <th>안내 가격</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>시네마 릴스 1편</strong></td>
+            <td>15초 풀HD(1080p) · AI 스튜디오 성우 · 워터마크 제거<span class="price-desc">계약 전 5초 시안 무료 확인 · 48시간 납품</span></td>
+            <td class="price-val">49,000원</td>
+          </tr>
+          <tr>
+            <td><strong>MayCut PRO v2.0</strong></td>
+            <td>내 PC에서 무제한 릴스·쇼츠·웹툰 자동 생성<span class="price-desc">Win/Mac 영구소장 · 월 구독료 없음</span></td>
+            <td class="price-val">59,000원</td>
+          </tr>
+          <tr>
+            <td><strong>매장 TV 4K 무드영상</strong></td>
+            <td>유튜브 광고 없는 1시간 심리스 배경영상 + 로고/QR<span class="price-desc">카페·요가·스터디카페·병원 대기실 USB 영구소장</span></td>
+            <td class="price-val">190,000원</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    <span>MayCut Studio · 스마트폰·PC 시네마 릴스 자동화</span>
+    <span>홈 화면에 추가하시면 앱처럼 바로 실행됩니다</span>
+  </footer>
+
+  <script>
+    const W = 720;
+    const H = 1280;
+    const SCENE_MS = 3000;
+    const TOTAL_MS = 9000;
+    const FADE_MS = 450;
+
+    const STYLES = {
+      cafe: {
+        tint: "rgba(38, 22, 10, 0.22)",
+        vignette: "rgba(10, 7, 4, 0.62)",
+        accent: "#F0C987",
+        barBg: "rgba(18, 13, 9, 0.58)",
+        letterbox: 0,
+        chords: [[261.63, 329.63, 392.0, 493.88], [220.0, 261.63, 329.63, 392.0], [174.61, 220.0, 261.63, 329.63]]
+      },
+      noir: {
+        tint: "rgba(8, 26, 38, 0.34)",
+        vignette: "rgba(3, 6, 12, 0.78)",
+        accent: "#72DDF7",
+        barBg: "rgba(7, 11, 18, 0.72)",
+        letterbox: 86,
+        chords: [[146.83, 220.0, 261.63, 329.63], [130.81, 196.0, 246.94, 293.66], [110.0, 164.81, 220.0, 261.63]]
+      },
+      promo: {
+        tint: "rgba(12, 16, 24, 0.14)",
+        vignette: "rgba(8, 10, 15, 0.52)",
+        accent: "#FFD166",
+        barBg: "rgba(12, 15, 22, 0.78)",
+        letterbox: 0,
+        chords: [[293.66, 369.99, 440.0, 587.33], [329.63, 415.30, 493.88, 659.25], [392.0, 493.88, 587.33, 783.99]]
+      },
+      wedding: {
+        tint: "rgba(255, 244, 232, 0.14)",
+        vignette: "rgba(36, 28, 24, 0.44)",
+        accent: "#FFF2DC",
+        barBg: "rgba(30, 24, 20, 0.45)",
+        letterbox: 54,
+        chords: [[261.63, 329.63, 392.0, 523.25], [293.66, 369.99, 440.0, 587.33], [246.94, 329.63, 392.0, 493.88]]
+      }
+    };
+
+    const canvas = document.getElementById("stageCanvas");
+    const ctx = canvas.getContext("2d");
+    const phoneFrame = document.getElementById("phoneFrame");
+    const outputVideo = document.getElementById("outputVideo");
+    const photoInput = document.getElementById("photoInput");
+    const thumbGrid = document.getElementById("thumbGrid");
+    const photoCountLabel = document.getElementById("photoCountLabel");
+    const resetSamplesBtn = document.getElementById("resetSamplesBtn");
+    const headlineInput = document.getElementById("headlineInput");
+    const subcopyInput = document.getElementById("subcopyInput");
+    const brandInput = document.getElementById("brandInput");
+    const bgmToggle = document.getElementById("bgmToggle");
+    const renderBtn = document.getElementById("renderBtn");
+    const previewBtn = document.getElementById("previewBtn");
+    const downloadLink = document.getElementById("downloadLink");
+    const progressWrap = document.getElementById("progressWrap");
+    const progressFill = document.getElementById("progressFill");
+    const progressStatus = document.getElementById("progressStatus");
+
+    let loadedImages = [];
+    let rafId = null;
+    let isRecording = false;
+    let currentBlobUrl = null;
+
+    function getStyleKey() {
+      const checked = document.querySelector('input[name="style"]:checked');
+      return checked ? checked.value : "cafe";
+    }
+
+    function loadImage(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
+    }
+
+    async function loadSamples() {
+      const urls = ["./samples/sample1.jpg", "./samples/sample2.jpg", "./samples/sample3.jpg"];
+      loadedImages = await Promise.all(urls.map(loadImage));
+      renderThumbs(urls);
+      photoCountLabel.textContent = "샘플 3장 적용 중";
+      switchToCanvasMode();
+      drawFrame(600);
+    }
+
+    function renderThumbs(urls) {
+      thumbGrid.innerHTML = "";
+      for (let i = 0; i < 3; i++) {
+        const slot = document.createElement("div");
+        slot.className = "thumb-slot";
+        const img = document.createElement("img");
+        img.src = urls[i % urls.length];
+        img.alt = `장면 ${i + 1}`;
+        const num = document.createElement("span");
+        num.className = "thumb-num";
+        num.textContent = String(i + 1);
+        slot.appendChild(img);
+        slot.appendChild(num);
+        thumbGrid.appendChild(slot);
+      }
+    }
+
+    function switchToCanvasMode() {
+      phoneFrame.classList.remove("has-video");
+      outputVideo.pause();
+    }
+
+    function drawCoverImage(img, progress, sceneIndex, alpha) {
+      const imgRatio = img.width / img.height;
+      const canvasRatio = W / H;
+      let drawW, drawH;
+      if (imgRatio > canvasRatio) {
+        drawH = H;
+        drawW = H * imgRatio;
+      } else {
+        drawW = W;
+        drawH = W / imgRatio;
+      }
+
+      // Smooth Ken Burns zoom & subtle pan alternating per scene
+      const zoom = sceneIndex % 2 === 0 ? (1.03 + 0.08 * progress) : (1.11 - 0.07 * progress);
+      const panX = (sceneIndex === 1 ? (progress - 0.5) * 28 : (0.5 - progress) * 20);
+      const w = drawW * zoom;
+      const h = drawH * zoom;
+      const x = (W - w) / 2 + panX;
+      const y = (H - h) / 2;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(img, x, y, w, h);
+      ctx.restore();
+    }
+
+    function wrapKorean(text, maxWidth, font) {
+      ctx.font = font;
+      const words = text.trim().split(/\s+/);
+      const lines = [];
+      let line = "";
+      for (const word of words) {
+        const test = line ? `${line} ${word}` : word;
+        if (ctx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = word;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      return lines.slice(0, 2);
+    }
+
+    function easeOutCubic(t) {
+      return 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
+    }
+
+    function drawFrame(elapsedMs) {
+      if (!loadedImages.length) return;
+      const style = STYLES[getStyleKey()] || STYLES.cafe;
+      const clamped = Math.max(0, Math.min(TOTAL_MS - 1, elapsedMs));
+      const sceneIdx = Math.min(2, Math.floor(clamped / SCENE_MS));
+      const sceneT = (clamped - sceneIdx * SCENE_MS) / SCENE_MS;
+
+      ctx.fillStyle = "#080A0F";
+      ctx.fillRect(0, 0, W, H);
+
+      const curImg = loadedImages[sceneIdx % loadedImages.length];
+      drawCoverImage(curImg, sceneT, sceneIdx, 1);
+
+      // Crossfade into next scene during final FADE_MS
+      const msInScene = clamped - sceneIdx * SCENE_MS;
+      if (sceneIdx < 2 && msInScene > SCENE_MS - FADE_MS) {
+        const fadeP = (msInScene - (SCENE_MS - FADE_MS)) / FADE_MS;
+        const nextImg = loadedImages[(sceneIdx + 1) % loadedImages.length];
+        drawCoverImage(nextImg, 0, sceneIdx + 1, fadeP);
+      }
+
+      // Cinema color wash & vignette
+      ctx.fillStyle = style.tint;
+      ctx.fillRect(0, 0, W, H);
+
+      const gradTop = ctx.createLinearGradient(0, 0, 0, 380);
+      gradTop.addColorStop(0, style.vignette);
+      gradTop.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = gradTop;
+      ctx.fillRect(0, 0, W, 380);
+
+      const gradBot = ctx.createLinearGradient(0, H - 460, 0, H);
+      gradBot.addColorStop(0, "rgba(0,0,0,0)");
+      gradBot.addColorStop(1, style.vignette);
+      ctx.fillStyle = gradBot;
+      ctx.fillRect(0, H - 460, W, 460);
+
+      if (style.letterbox > 0) {
+        ctx.fillStyle = "#06080B";
+        ctx.fillRect(0, 0, W, style.letterbox);
+        ctx.fillRect(0, H - style.letterbox, W, style.letterbox);
+      }
+
+      // Scene typography inside safe 9:16 zone
+      const enter = easeOutCubic(Math.min(1, msInScene / 550));
+      const exit = msInScene > SCENE_MS - 350 ? 1 - (msInScene - (SCENE_MS - 350)) / 350 : 1;
+      const textAlpha = Math.max(0, Math.min(1, enter * exit));
+      const slideY = (1 - enter) * 24;
+
+      const headline = (headlineInput.value || "오전 8시, 첫 잔의 온도").trim();
+      const subcopy = (subcopyInput.value || "바닐라빈 크림 라떼 5,500원").trim();
+      const brand = (brandInput.value || "메이컷 로스터리").trim();
+
+      ctx.save();
+      ctx.globalAlpha = textAlpha;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      if (sceneIdx === 0) {
+        const fontMain = '700 54px "Pretendard Variable", Pretendard, sans-serif';
+        const lines = wrapKorean(headline, W - 120, fontMain);
+        ctx.font = fontMain;
+        ctx.shadowColor = "rgba(0,0,0,0.72)";
+        ctx.shadowBlur = 20;
+        ctx.fillStyle = "#FFFFFF";
+        const baseY = 300 + slideY;
+        lines.forEach((ln, i) => ctx.fillText(ln, W / 2, baseY + i * 70));
+
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = style.accent;
+        ctx.fillRect(W / 2 - 44, baseY - 56, 88, 3);
+      } else if (sceneIdx === 1) {
+        const fontSub = '700 42px "Pretendard Variable", Pretendard, sans-serif';
+        const lines = wrapKorean(subcopy, W - 140, fontSub);
+        const boxH = lines.length * 56 + 44;
+        const boxY = H - 360 + slideY;
+        ctx.fillStyle = style.barBg;
+        ctx.beginPath();
+        ctx.roundRect(56, boxY, W - 112, boxH, 16);
+        ctx.fill();
+
+        ctx.font = fontSub;
+        ctx.fillStyle = "#FFFFFF";
+        lines.forEach((ln, i) => ctx.fillText(ln, W / 2, boxY + 50 + i * 56));
+      } else {
+        const fontBrand = '800 56px "Pretendard Variable", Pretendard, sans-serif';
+        const lines = wrapKorean(brand, W - 120, fontBrand);
+        const cy = H / 2 - 20 + slideY;
+        ctx.font = fontBrand;
+        ctx.shadowColor = "rgba(0,0,0,0.78)";
+        ctx.shadowBlur = 24;
+        ctx.fillStyle = "#FFFFFF";
+        lines.forEach((ln, i) => ctx.fillText(ln, W / 2, cy + i * 72));
+
+        ctx.shadowBlur = 0;
+        ctx.font = '600 28px "Pretendard Variable", Pretendard, sans-serif';
+        ctx.fillStyle = style.accent;
+        ctx.fillText(subcopy.slice(0, 26), W / 2, cy + lines.length * 72 + 18);
+      }
+      ctx.restore();
+
+      // Subtle watermark & timeline bar
+      ctx.save();
+      ctx.font = '600 20px "Pretendard Variable", Pretendard, sans-serif';
+      ctx.fillStyle = "rgba(255, 255, 255, 0.56)";
+      ctx.textAlign = "right";
+      ctx.fillText("MayCut Mobile", W - 34, H - Math.max(40, style.letterbox + 26));
+
+      const barY = H - Math.max(18, style.letterbox + 8);
+      ctx.fillStyle = "rgba(255,255,255,0.22)";
+      ctx.fillRect(34, barY, W - 68, 4);
+      ctx.fillStyle = style.accent;
+      ctx.fillRect(34, barY, (W - 68) * (clamped / TOTAL_MS), 4);
+      ctx.restore();
+    }
+
+    function stopPreview() {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    function playLivePreview() {
+      if (isRecording) return;
+      switchToCanvasMode();
+      stopPreview();
+      const start = performance.now();
+      previewBtn.textContent = "미리보기 재생 중...";
+      function step(now) {
+        const elapsed = now - start;
+        if (elapsed >= TOTAL_MS) {
+          drawFrame(TOTAL_MS - 1);
+          previewBtn.textContent = "실시간 미리보기 다시 재생";
+          rafId = null;
+          return;
+        }
+        drawFrame(elapsed);
+        rafId = requestAnimationFrame(step);
+      }
+      rafId = requestAnimationFrame(step);
+    }
+
+    function createAmbientBgmTrack(styleKey) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      const ac = new AudioCtx();
+      const dest = ac.createMediaStreamDestination();
+      const master = ac.createGain();
+      master.gain.setValueAtTime(0.001, ac.currentTime);
+      master.gain.linearRampToValueAtTime(0.18, ac.currentTime + 0.8);
+      master.gain.setValueAtTime(0.18, ac.currentTime + 8.0);
+      master.gain.linearRampToValueAtTime(0.001, ac.currentTime + 9.0);
+      master.connect(dest);
+
+      const filter = ac.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = styleKey === "noir" ? 700 : 1400;
+      filter.connect(master);
+
+      const style = STYLES[styleKey] || STYLES.cafe;
+      style.chords.forEach((chord, idx) => {
+        const t0 = ac.currentTime + idx * 3.0;
+        const t1 = t0 + 3.05;
+        chord.forEach((freq) => {
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = styleKey === "noir" ? "sawtooth" : "triangle";
+          osc.frequency.setValueAtTime(freq, t0);
+          g.gain.setValueAtTime(0.001, t0);
+          g.gain.linearRampToValueAtTime(0.16 / chord.length, t0 + 0.35);
+          g.gain.linearRampToValueAtTime(0.001, t1);
+          osc.connect(g);
+          g.connect(filter);
+          osc.start(t0);
+          osc.stop(t1);
+        });
+      });
+
+      return { ac, stream: dest.stream };
+    }
+
+    async function renderReelVideo() {
+      if (isRecording || !loadedImages.length) return;
+      stopPreview();
+      switchToCanvasMode();
+
+      if (typeof MediaRecorder === "undefined" || !canvas.captureStream) {
+        playLivePreview();
+        progressWrap.classList.add("active");
+        progressFill.style.width = "100%";
+        progressStatus.textContent = "현재 브라우저는 녹화 API를 지원하지 않아 실시간 미리보기로 재생했습니다. Safari 최신 버전 또는 Chrome에서 파일 저장이 가능합니다.";
+        return;
+      }
+
+      isRecording = true;
+      renderBtn.disabled = true;
+      downloadLink.classList.remove("ready");
+      progressWrap.classList.add("active");
+      progressFill.style.width = "0%";
+      progressStatus.textContent = "9:16 시네마 프레임 렌더링 중... (0%)";
+
+      const videoStream = canvas.captureStream(30);
+      let audioCtxObj = null;
+      if (bgmToggle.checked) {
+        try {
+          audioCtxObj = createAmbientBgmTrack(getStyleKey());
+          if (audioCtxObj) {
+            audioCtxObj.stream.getAudioTracks().forEach((tr) => videoStream.addTrack(tr));
+          }
+        } catch (err) {
+          console.warn("BGM synth skipped:", err);
+        }
+      }
+
+      const candidates = [
+        { mime: "video/mp4;codecs=avc1.42E01E,mp4a.40.2", ext: "mp4" },
+        { mime: "video/mp4", ext: "mp4" },
+        { mime: "video/webm;codecs=vp9,opus", ext: "webm" },
+        { mime: "video/webm;codecs=vp8,opus", ext: "webm" },
+        { mime: "video/webm", ext: "webm" }
+      ];
+      let picked = { mime: "", ext: "webm" };
+      for (const c of candidates) {
+        if (MediaRecorder.isTypeSupported(c.mime)) {
+          picked = c;
+          break;
+        }
+      }
+
+      const chunks = [];
+      const recorder = picked.mime
+        ? new MediaRecorder(videoStream, { mimeType: picked.mime, videoBitsPerSecond: 3800000 })
+        : new MediaRecorder(videoStream);
+
+      recorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+      };
+
+      const donePromise = new Promise((resolve) => {
+        recorder.onstop = resolve;
+      });
+
+      recorder.start(250);
+      const start = performance.now();
+
+      await new Promise((resolve) => {
+        function tick(now) {
+          const elapsed = now - start;
+          const pct = Math.min(100, Math.round((elapsed / TOTAL_MS) * 100));
+          drawFrame(elapsed);
+          progressFill.style.width = `${pct}%`;
+          progressStatus.textContent = `9:16 시네마 프레임 렌더링 중... (${pct}%)`;
+          if (elapsed >= TOTAL_MS) {
+            resolve();
+            return;
+          }
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      });
+
+      recorder.stop();
+      await donePromise;
+
+      if (audioCtxObj && audioCtxObj.ac) {
+        try { await audioCtxObj.ac.close(); } catch (_) {}
+      }
+
+      const blob = new Blob(chunks, { type: picked.mime || "video/webm" });
+      if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl);
+      currentBlobUrl = URL.createObjectURL(blob);
+
+      outputVideo.src = currentBlobUrl;
+      phoneFrame.classList.add("has-video");
+      outputVideo.play().catch(() => {});
+
+      const safeBrand = (brandInput.value || "maycut").replace(/[^a-zA-Z0-9가-힣_-]/g, "").slice(0, 16) || "maycut";
+      downloadLink.href = currentBlobUrl;
+      downloadLink.download = `${safeBrand}_9x16_reel.${picked.ext}`;
+      downloadLink.textContent = `내 폰에 영상 저장 (.${picked.ext.toUpperCase()})`;
+      downloadLink.classList.add("ready");
+
+      const mb = (blob.size / (1024 * 1024)).toFixed(2);
+      progressFill.style.width = "100%";
+      progressStatus.textContent = `렌더링 완료 (${mb} MB · ${picked.ext.toUpperCase()}) — 지금 바로 재생하거나 저장하세요.`;
+
+      isRecording = false;
+      renderBtn.disabled = false;
+    }
+
+    photoInput.addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []).slice(0, 3);
+      if (!files.length) return;
+      const urls = files.map((f) => URL.createObjectURL(f));
+      loadedImages = await Promise.all(urls.map(loadImage));
+      renderThumbs(urls);
+      photoCountLabel.textContent = `내 사진 ${files.length}장 적용 완료`;
+      switchToCanvasMode();
+      drawFrame(600);
+    });
+
+    resetSamplesBtn.addEventListener("click", loadSamples);
+
+    [headlineInput, subcopyInput, brandInput].forEach((el) => {
+      el.addEventListener("input", () => {
+        if (!isRecording) {
+          switchToCanvasMode();
+          drawFrame(el === headlineInput ? 600 : el === subcopyInput ? 3800 : 7000);
+        }
+      });
+    });
+
+    document.querySelectorAll('input[name="style"]').forEach((r) => {
+      r.addEventListener("change", () => {
+        if (!isRecording) {
+          switchToCanvasMode();
+          drawFrame(600);
+        }
+      });
+    });
+
+    previewBtn.addEventListener("click", playLivePreview);
+    renderBtn.addEventListener("click", renderReelVideo);
+
+    loadSamples();
+  </script>
+</body>
+</html>
