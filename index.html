@@ -52,6 +52,56 @@
 
     a { color: inherit; text-decoration: none; }
 
+    .inapp-banner {
+      display: none;
+      background: #2A1F0D;
+      border-bottom: 1px solid rgba(226, 180, 99, 0.45);
+      color: #FCE9C5;
+      padding: 12px 20px;
+      font-size: var(--text-sm);
+    }
+    .inapp-banner.visible { display: block; }
+    .inapp-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .copy-url-btn {
+      padding: 7px 12px;
+      border-radius: 7px;
+      border: 1px solid rgba(226, 180, 99, 0.6);
+      background: rgba(226, 180, 99, 0.16);
+      color: #FCE9C5;
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .save-tip {
+      display: none;
+      width: 100%;
+      max-width: 340px;
+      font-size: var(--text-sm);
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .save-tip.ready { display: block; }
+    .policy-box {
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      gap: 8px;
+      font-size: var(--text-sm);
+      color: var(--muted);
+    }
+    .policy-box strong { color: var(--text); font-weight: 600; }
+
     .topbar {
       position: sticky;
       top: 0;
@@ -680,6 +730,12 @@
   </style>
 </head>
 <body>
+  <div class="inapp-banner" id="inappBanner" role="alert">
+    <div class="inapp-inner">
+      <span>카카오톡·인스타·당근 내장 브라우저에서는 영상 파일 저장이 제한될 수 있습니다. 우측 상단 <strong>⋮</strong> 메뉴에서 <strong>Safari 또는 Chrome으로 열기</strong>를 이용해 주세요.</span>
+      <button type="button" class="copy-url-btn" id="copyUrlBtn">링크 복사</button>
+    </div>
+  </div>
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="#studio">
@@ -769,10 +825,10 @@
             <button type="button" class="btn-subtle" id="genVoiceBtn">2. AI 스튜디오 성우 더빙 생성</button>
           </div>
           <div class="ai-tool-row">
-            <button type="button" class="btn-subtle" id="genImagesBtn">3. AI 시네마 화보 3장 자동 생성</button>
+            <button type="button" class="btn-subtle" id="genImagesBtn">3. AI 화보 3장 생성 (유료키 전용)</button>
             <button type="button" class="btn-subtle" id="clearVoiceBtn">성우 음성 초기화 (BGM만)</button>
           </div>
-          <div class="status-line" id="aiStatus">주제를 적고 순서대로 누르면 대본·성우·화보가 아래 편집창에 자동으로 채워집니다.</div>
+          <div class="status-line" id="aiStatus">무료 Gemini API 키로 1번(AI 대본)과 2번(AI 성우) + 내 폰 사진 합성을 바로 쓰실 수 있습니다. (3번 AI 화보 신규 생성은 Google AI 결제 연동 키 전용)</div>
           <audio id="voiceAudio" class="voice-preview" controls playsinline></audio>
         </div>
 
@@ -865,6 +921,7 @@
           <button type="button" class="text-btn" id="previewBtn">실시간 미리보기 재생</button>
           <a class="download-link" id="downloadLink" download="maycut_mobile_reel.webm">영상 파일 저장</a>
         </div>
+        <p class="save-tip" id="saveTip">아이폰은 저장 후 <strong>파일 앱 → 다운로드 → 공유 → 비디오 저장</strong>을 누르면 사진첩에 바로 들어갑니다.</p>
       </aside>
     </div>
 
@@ -891,7 +948,7 @@
         <tbody>
           <tr>
             <td><strong>MayCut Mobile + PC PRO</strong></td>
-            <td>스마트폰 웹앱 라이선스 키 + PC v2.0 영구 소장<span class="price-desc">워터마크 0% · AI 대본/성우/화보 무제한 · 월 구독료 없음</span></td>
+            <td>스마트폰 웹앱 라이선스 키 + PC v2.0 영구 소장<span class="price-desc">1키 최대 2기기 · 워터마크 0% · AI 대본/성우/화보 무제한</span></td>
             <td class="price-val">59,000원</td>
           </tr>
           <tr>
@@ -907,6 +964,12 @@
         </tbody>
       </table>
     </section>
+
+    <div class="policy-box" aria-label="구매 전 필수 안내">
+      <div><strong>1. 구매 전 무료 체험 필수 확인</strong>: 결제 전 상단 '무료 체험' 탭에서 본인 스마트폰(Safari/Chrome)의 영상 재생과 파일 저장 동작을 먼저 확인해 주세요.</div>
+      <div><strong>2. Google Gemini API 키 안내</strong>: PRO AI 기능은 구매자 본인 Google AI Studio 계정으로 직접 연결됩니다. <strong>내 폰 사진 + AI 대본 + AI 스튜디오 성우 더빙</strong>은 구글 무료 API 키로 이용 가능하며, <strong>AI 화보 신규 생성</strong>은 Google AI Studio 유료 결제 연동 시(장당 약 40~60원) 작동합니다.</div>
+      <div><strong>3. 기기 등록 및 환불 규정</strong>: 1개 라이선스 키당 최대 2기기(예: 스마트폰 1대 + PC 1대)까지 등록 가능하며, 디지털 라이선스 키 발급 및 활성화 이후에는 환불이 불가합니다.</div>
+    </div>
   </main>
 
   <footer>
@@ -977,6 +1040,9 @@
     const renderBtn = document.getElementById("renderBtn");
     const previewBtn = document.getElementById("previewBtn");
     const downloadLink = document.getElementById("downloadLink");
+    const saveTip = document.getElementById("saveTip");
+    const inappBanner = document.getElementById("inappBanner");
+    const copyUrlBtn = document.getElementById("copyUrlBtn");
     const progressWrap = document.getElementById("progressWrap");
     const progressFill = document.getElementById("progressFill");
     const progressStatus = document.getElementById("progressStatus");
@@ -1246,7 +1312,44 @@
       ctx.restore();
     }
 
-    // ---- License verification via Seoul Supabase RPC ----
+    function getOrCreateDeviceId() {
+      let id = localStorage.getItem("maycut_device_id");
+      if (!id) {
+        id = (crypto && crypto.randomUUID)
+          ? "dev_" + crypto.randomUUID().slice(0, 16)
+          : "dev_" + Math.random().toString(36).slice(2, 14) + Date.now().toString(36);
+        localStorage.setItem("maycut_device_id", id);
+      }
+      return id;
+    }
+
+    function translateGeminiError(rawMsg) {
+      const m = String(rawMsg || "");
+      if (/API_KEY_INVALID|API key not valid|400/i.test(m)) {
+        return "Gemini API 키가 올바르지 않습니다. 앞뒤 공백 없이 AIza... 전체를 다시 복사해 저장해 주세요.";
+      }
+      if (/429|RESOURCE_EXHAUSTED|quota|rate limit/i.test(m)) {
+        return "Google AI 무료 분당/일일 한도에 도달했습니다. 1분 후 다시 시도하시거나 Google AI Studio 결제 설정을 확인해 주세요.";
+      }
+      if (/403|PERMISSION_DENIED/i.test(m)) {
+        return "현재 API 키에 해당 모델 권한이 제한되어 있습니다. Google AI Studio에서 새 API 키를 발급해 연결해 주세요.";
+      }
+      if (/503|UNAVAILABLE|overloaded/i.test(m)) {
+        return "Google AI 서버가 일시적으로 혼잡합니다. 10초 뒤 다시 눌러주세요.";
+      }
+      return `일시적 오류(${m.slice(0, 80)}) — API 키와 네트워크 상태를 확인한 뒤 다시 시도해 주세요.`;
+    }
+
+    async function acquireWakeLock() {
+      try {
+        if ("wakeLock" in navigator && navigator.wakeLock?.request) {
+          return await navigator.wakeLock.request("screen");
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    // ---- License verification via Seoul Supabase RPC (2-device binding) ----
     async function verifyLicenseKey(rawKey, silent = false) {
       const k = (rawKey || "").trim().toUpperCase();
       if (k.length < 6) {
@@ -1258,7 +1361,7 @@
       }
       verifyLicenseBtn.disabled = true;
       if (!silent) {
-        licenseStatus.textContent = "라이선스 인증 확인 중...";
+        licenseStatus.textContent = "라이선스 및 기기 인증 확인 중...";
         licenseStatus.className = "status-line";
       }
       try {
@@ -1269,14 +1372,15 @@
             "apikey": SUPABASE_ANON_KEY,
             "Authorization": "Bearer " + SUPABASE_ANON_KEY
           },
-          body: JSON.stringify({ p_key: k })
+          body: JSON.stringify({ p_key: k, p_device_id: getOrCreateDeviceId() })
         });
         const data = await res.json();
         if (data && data.valid === true) {
           isProUnlocked = true;
           localStorage.setItem("maycut_license_key", k);
           licenseInput.value = k;
-          licenseBadge.textContent = "PRO 인증 완료 · 워터마크 0%";
+          const devInfo = data.plan === "pro_owner" ? "관리자" : `${data.used_devices || 1}/${data.max_devices || 2}기기`;
+          licenseBadge.textContent = `PRO 인증 완료 (${devInfo}) · 워터마크 0%`;
           licenseBadge.className = "panel-hint ok";
           licenseStatus.textContent = "PRO 라이선스가 활성화되었습니다. 워터마크 제거 및 AI 스튜디오 기능을 무제한 사용하실 수 있습니다.";
           licenseStatus.className = "status-line ok";
@@ -1289,7 +1393,14 @@
           localStorage.removeItem("maycut_license_key");
           licenseBadge.textContent = "미인증 (워터마크 표시)";
           licenseBadge.className = "panel-hint";
-          licenseStatus.textContent = "유효하지 않거나 만료된 라이선스 키입니다. 구매처에서 발급된 키를 확인해 주세요.";
+          const reason = data?.reason || "not_found";
+          if (reason === "device_limit") {
+            licenseStatus.textContent = `등록 가능 기기 수(${data.max_devices || 2}대)를 초과했습니다. 기기 변경이 필요하시면 구매처 메시지로 문의해 주세요.`;
+          } else if (reason === "revoked") {
+            licenseStatus.textContent = "정지 또는 환불 처리된 라이선스 키입니다.";
+          } else {
+            licenseStatus.textContent = "등록되지 않은 라이선스 키입니다. 오타나 공백을 확인해 주세요.";
+          }
           licenseStatus.className = "status-line err";
           updateRenderButtonText();
           return false;
@@ -1316,7 +1427,29 @@
       return apiKey;
     }
 
-    // ---- AI #1: Gemini 2.5 Flash Korean Script & Subtitles ----
+    async function callGeminiWithFallback(models, payload, apiKey) {
+      let lastErr = null;
+      for (const model of models) {
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (res.ok) return { model, data };
+          lastErr = new Error(data.error?.message || `HTTP ${res.status}`);
+          // If API key itself is invalid, do not retry other models
+          if (/API_KEY_INVALID|API key not valid/i.test(lastErr.message)) throw lastErr;
+        } catch (err) {
+          lastErr = err;
+          if (/API_KEY_INVALID|API key not valid/i.test(err.message)) throw err;
+        }
+      }
+      throw lastErr || new Error("모델 응답을 받지 못했습니다.");
+    }
+
+    // ---- AI #1: Gemini Flash Latest Korean Script & Subtitles (Free-key compatible + auto-fallback) ----
     async function generateAiScript() {
       const apiKey = requireProAndKey();
       if (!apiKey) return;
@@ -1337,16 +1470,14 @@
           `{"headline":"첫 화면 강렬한 후킹 자막(공백 포함 16자 이내)","subcopy":"핵심 메뉴/가격/혜택 자막(공백 포함 24자 이내)","brand":"엔딩 브랜드/매장명(14자 이내)","narration":"한국어 성우가 10~13초 동안 자연스럽게 읽을 광고 내레이션 2~3문장(과장 금지, 자연스러운 구어체)"}`
         ].join("\n");
 
-        const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-          body: JSON.stringify({
+        const { data } = await callGeminiWithFallback(
+          ["gemini-flash-lite-latest", "gemini-flash-latest", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite"],
+          {
             contents: [{ parts: [{ text: prompt }] }],
             generationConfig: { responseMimeType: "application/json", temperature: 0.7 }
-          })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
+          },
+          apiKey
+        );
         const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
         const parsed = JSON.parse(rawText.replace(/```json|```/g, "").trim());
         if (parsed.headline) headlineInput.value = parsed.headline.slice(0, 28);
@@ -1357,7 +1488,7 @@
         drawFrame(600);
         setAiStatus("AI 대본과 자막이 자동 입력되었습니다. 마음에 안 드는 단어는 아래에서 무료로 바로 수정하세요.", "ok");
       } catch (err) {
-        setAiStatus(`대본 생성 오류: ${err.message}`, "err");
+        setAiStatus(translateGeminiError(err.message), "err");
       } finally {
         genScriptBtn.disabled = false;
       }
@@ -1401,10 +1532,9 @@
       genVoiceBtn.disabled = true;
       setAiStatus(`AI 스튜디오 성우(${voiceName})가 한국어 더빙을 녹음 중입니다... (5~15초)`);
       try {
-        const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-          body: JSON.stringify({
+        const { data } = await callGeminiWithFallback(
+          ["gemini-2.5-flash-preview-tts", "gemini-3.1-flash-tts-preview", "gemini-3.8-flash-tts"],
+          {
             contents: [{ parts: [{ text: `자연스럽고 신뢰감 있는 한국어 광고 내레이션 톤으로 또렷하게 읽어주세요:\n${script}` }] }],
             generationConfig: {
               responseModalities: ["AUDIO"],
@@ -1412,10 +1542,9 @@
                 voiceConfig: { prebuiltVoiceConfig: { voiceName } }
               }
             }
-          })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
+          },
+          apiKey
+        );
         const inline = data.candidates?.[0]?.content?.parts?.find((p) => p.inlineData)?.inlineData;
         if (!inline || !inline.data) throw new Error("오디오 응답 데이터가 비어 있습니다.");
 
@@ -1449,7 +1578,7 @@
         updateRenderButtonText();
         setAiStatus(`스튜디오 성우 더빙 완료 (${(voiceDurationMs / 1000).toFixed(1)}초) — 렌더링 시 영상 길이가 자동으로 맞춰집니다.`, "ok");
       } catch (err) {
-        setAiStatus(`성우 생성 오류: ${err.message}`, "err");
+        setAiStatus(translateGeminiError(err.message), "err");
       } finally {
         genVoiceBtn.disabled = false;
       }
@@ -1475,16 +1604,14 @@
       try {
         for (let i = 0; i < 3; i++) {
           setAiStatus(`AI 시네마 화보 ${i + 1}/3장 생성 중... (장당 5~10초)`);
-          const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-            body: JSON.stringify({
+          const { data } = await callGeminiWithFallback(
+            ["gemini-3.1-flash-image", "gemini-3.1-flash-lite-image", "gemini-2.5-flash-image"],
+            {
               contents: [{ parts: [{ text: shots[i] }] }],
               generationConfig: { responseModalities: ["IMAGE"] }
-            })
-          });
-          const data = await res.json();
-          if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
+            },
+            apiKey
+          );
           const imgPart = data.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data);
           if (!imgPart) throw new Error(`장면 ${i + 1} 이미지를 받지 못했습니다.`);
           const mime = imgPart.inlineData.mimeType || "image/png";
@@ -1497,7 +1624,7 @@
         drawFrame(600);
         setAiStatus("AI 시네마 화보 3장이 장면에 바로 적용되었습니다!", "ok");
       } catch (err) {
-        setAiStatus(`AI 화보 생성 오류: ${err.message}`, "err");
+        setAiStatus(translateGeminiError(err.message), "err");
       } finally {
         genImagesBtn.disabled = false;
       }
@@ -1619,9 +1746,11 @@
       isRecording = true;
       renderBtn.disabled = true;
       downloadLink.classList.remove("ready");
+      saveTip.classList.remove("ready");
       progressWrap.classList.add("active");
       progressFill.style.width = "0%";
       progressStatus.textContent = `9:16 ${useFullHd ? "1080p 풀HD" : "720p"} 렌더링 중... (0%)`;
+      const wakeLock = await acquireWakeLock();
 
       const videoStream = canvas.captureStream(30);
       let audioCtxObj = null;
@@ -1702,11 +1831,13 @@
       downloadLink.download = `${safeBrand}_9x16_reel.${picked.ext}`;
       downloadLink.textContent = `내 폰에 영상 저장 (.${picked.ext.toUpperCase()})`;
       downloadLink.classList.add("ready");
+      saveTip.classList.add("ready");
 
       const mb = (blob.size / (1024 * 1024)).toFixed(2);
       progressFill.style.width = "100%";
       progressStatus.textContent = `렌더링 완료 (${mb} MB · ${picked.ext.toUpperCase()}${isProUnlocked ? " · 워터마크 0%" : ""}) — 지금 바로 저장하세요.`;
 
+      if (wakeLock) { try { await wakeLock.release(); } catch (_) {} }
       isRecording = false;
       renderBtn.disabled = false;
     }
@@ -1777,8 +1908,25 @@
     previewBtn.addEventListener("click", playLivePreview);
     renderBtn.addEventListener("click", renderReelVideo);
 
-    // Restore saved license & API key cleanly on boot
+    // In-app browser detection + iOS safe resolution default + restore saved state
     (async function boot() {
+      const ua = navigator.userAgent || "";
+      if (/KAKAOTALK|Instagram|FBAN|FBAV|NAVER|Daangn|Line\/|;\s*wv\)/i.test(ua)) {
+        inappBanner.classList.add("visible");
+      }
+      if (/iPhone|iPad|iPod/i.test(ua)) {
+        hdToggle.checked = false;
+      }
+      copyUrlBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(location.href);
+          copyUrlBtn.textContent = "복사 완료!";
+          setTimeout(() => (copyUrlBtn.textContent = "링크 복사"), 2000);
+        } catch (_) {
+          copyUrlBtn.textContent = "주소창 길게 눌러 복사";
+        }
+      });
+
       await loadSamples();
       const savedKey = localStorage.getItem("maycut_gemini_key");
       if (savedKey) {
